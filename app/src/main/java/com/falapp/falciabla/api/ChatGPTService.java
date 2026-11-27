@@ -18,9 +18,9 @@ import okhttp3.Response;
 public class ChatGPTService {
 
     private static final String TAG = "ChatGPTService";
-    private static final String API_URL = "https://api.openai.com/v1/chat/completions";
-    private static final String API_KEY = ""
-    private static final MediaType JSON = MediaType.parse("application/json; charset=utf-8");
+    private static final String API_URL =
+            "https://falapp-api.demirkandemirci.workers.dev/api/reading";
+     static final MediaType JSON = MediaType.parse("application/json; charset=utf-8");
 
     private OkHttpClient client;
 
@@ -32,62 +32,76 @@ public class ChatGPTService {
                 .build();
     }
 
-    public String getResponse(String prompt) {
-        JSONObject requestBody = new JSONObject();
-        try {
-            requestBody.put("model", "gpt-3.5-turbo");
 
+    public String getResponse(String prompt) {
+
+        JSONObject requestBody = new JSONObject();
+
+        try {
             JSONArray messagesArray = new JSONArray();
 
             JSONObject systemMessage = new JSONObject();
             systemMessage.put("role", "system");
-            systemMessage.put("content", "Sen profesyonel bir falcısın. Tarot, burç, aşk uyumu ve rüya yorumları yapıyorsun. Cevaplarını Türkçe, sadece yorum formatında ver. Giriş veya 'Elbette' gibi kelimelerle başlama. Her cevap 3-4 paragraf uzunluğunda ve samimi bir falcı üslubunda olsun.");
+            systemMessage.put("content",
+                    "Sen profesyonel bir falcısın. Tarot, burç, aşk uyumu ve rüya yorumları yapıyorsun. Cevaplarını Türkçe, sadece yorum formatında ver. Giriş veya 'Elbette' gibi kelimelerle başlama. Her cevap 3-4 paragraf uzunluğunda ve samimi bir falcı üslubunda olsun.");
+
             messagesArray.put(systemMessage);
 
             JSONObject userMessage = new JSONObject();
             userMessage.put("role", "user");
             userMessage.put("content", prompt);
+
             messagesArray.put(userMessage);
 
             requestBody.put("messages", messagesArray);
-            requestBody.put("temperature", 0.8);
-            requestBody.put("max_tokens", 700);
 
         } catch (JSONException e) {
-            Log.e(TAG, "JSON hazırlama hatası: " + e.getMessage());
+            Log.e(TAG, "JSON hazırlama hatası", e);
             return "Fal oluşturulurken bir hata oluştu.";
         }
 
-        for (int attempt = 1; attempt <= 2; attempt++) {
-            try {
-                Request request = new Request.Builder()
-                        .url(API_URL)
-                        .addHeader("Authorization", "Bearer " + API_KEY)
-                        .addHeader("Content-Type", "application/json")
-                        .post(RequestBody.create(requestBody.toString(), JSON))
-                        .build();
+        try {
+            // Firebase kullanıcı tokenını al
+            String idToken = FirebaseTokenProvider.getIdToken();
 
-                Response response = client.newCall(request).execute();
+            Request request = new Request.Builder()
+                    .url(API_URL)
+                    .addHeader("Authorization", "Bearer " + idToken)
+                    .addHeader("Content-Type", "application/json")
+                    .post(RequestBody.create(
+                            requestBody.toString(), JSON))
+                    .build();
 
-                if (response.isSuccessful() && response.body() != null) {
-                    String responseBody = response.body().string();
-                    Log.e(TAG, "Raw response body: " + responseBody);
+            try (Response response = client.newCall(request).execute()) {
 
-                    JSONObject jsonResponse = new JSONObject(responseBody);
-                    JSONArray choices = jsonResponse.getJSONArray("choices");
-                    JSONObject message = choices.getJSONObject(0).getJSONObject("message");
-                    return message.getString("content");
-                } else {
-                    Log.w(TAG, "Yanıt başarısız: " + response.code());
+                String responseBody = response.body() != null
+                        ? response.body().string()
+                        : "";
+
+                if (!response.isSuccessful()) {
+                    Log.e(TAG, "Worker yanıt hatası: " + response.code());
+                    return "Fal oluşturulurken bir sorun oluştu. Lütfen tekrar deneyin.";
                 }
 
-            } catch (IOException | JSONException e) {
-                Log.e(TAG, "Deneme " + attempt + " hatası: " + e.getMessage());
-            }
-        }
+                JSONObject jsonResponse = new JSONObject(responseBody);
 
-        return "Üzgünüm, falınızı okurken bir sorun oluştu. Lütfen daha sonra tekrar deneyin.";
+                JSONArray choices = jsonResponse.getJSONArray("choices");
+
+                JSONObject message = choices
+                        .getJSONObject(0)
+                        .getJSONObject("message");
+
+                return message.getString("content");
+
+            }
+
+        } catch (Exception e) {
+            Log.e(TAG, "Fal API bağlantı hatası", e);
+
+            return "Üzgünüm, falınızı okurken bir sorun oluştu. Lütfen daha sonra tekrar deneyin.";
+        }
     }
+
 
     public String getDreamInterpretation(String dream) {
         String prompt = "Aşağıdaki rüyayı yorumla. Sadece yorum yaz, giriş yapma. En az 3 paragraf olsun. Rüya: " + dream;

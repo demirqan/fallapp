@@ -5,14 +5,14 @@ plugins {
 
 android {
     namespace 'com.falapp.falciabla'
-    compileSdk 35
+    compileSdk 36
 
     defaultConfig {
         applicationId "com.falapp.falciabla"
         minSdk 24
-        targetSdk 35
-        versionCode 14
-        versionName "1.4"
+        targetSdk 36
+        versionCode 21
+        versionName "2.1"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -70,7 +70,7 @@ dependencies {
     implementation 'org.json:json:20231013'
 
     // Google Play Billing
-    implementation 'com.android.billingclient:billing:7.0.0'
+    implementation 'com.android.billingclient:billing:8.0.0'
 
     // Google Play Services (for ads - optional)
     implementation 'com.google.android.gms:play-services-ads:23.0.0'

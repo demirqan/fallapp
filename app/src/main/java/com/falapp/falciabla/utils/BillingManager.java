@@ -6,6 +6,7 @@
     import android.content.Context;
     import android.content.SharedPreferences;
     import android.util.Log;
+    import com.android.billingclient.api.PendingPurchasesParams;
 
     import androidx.annotation.NonNull;
     import androidx.annotation.Nullable;
@@ -79,28 +80,29 @@
         private void setupBillingClient() {
             billingClient = BillingClient.newBuilder(context)
                     .setListener(this)
-                    .enablePendingPurchases()
+                    .enablePendingPurchases(
+                            PendingPurchasesParams.newBuilder()
+                                    .enableOneTimeProducts()
+                                    .build()
+                    )
                     .build();
 
             billingClient.startConnection(new BillingClientStateListener() {
                 @Override
                 public void onBillingSetupFinished(@NonNull BillingResult billingResult) {
                     if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK) {
-
                         Log.d(TAG, "BillingClient bağlantısı başarılı.");
 
-
                         queryProductDetails();
-
-
                         queryPurchases();
 
                         if (billingCallback != null) {
                             billingCallback.onBillingSetupFinished(true);
                         }
                     } else {
+                        Log.e(TAG, "BillingClient bağlantısı başarısız: "
+                                + billingResult.getDebugMessage());
 
-                        Log.e(TAG, "BillingClient bağlantısı başarısız: " + billingResult.getDebugMessage());
                         if (billingCallback != null) {
                             billingCallback.onBillingSetupFinished(false);
                         }
@@ -109,9 +111,8 @@
 
                 @Override
                 public void onBillingServiceDisconnected() {
-
-                    Log.d(TAG, "BillingClient bağlantısı kesildi. Tekrar bağlanılacak.");
-                    billingClient.startConnection(this); // yeniden bağlanma zaten içkin mekanizmadır
+                    Log.d(TAG, "BillingClient bağlantısı kesildi.");
+                    billingClient.startConnection(this);
                 }
             });
         }
@@ -144,12 +145,14 @@
                     .setProductList(inappList)
                     .build();
 
-            billingClient.queryProductDetailsAsync(inappParams, (billingResult, productDetailsList) -> {
+            billingClient.queryProductDetailsAsync(inappParams, (billingResult, productDetailsResult) -> {
                 if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK) {
-                    for (ProductDetails details : productDetailsList) {
+
+                    for (ProductDetails details : productDetailsResult.getProductDetailsList()) {
                         Log.d(TAG, "INAPP Ürün: " + details.getProductId());
                         productDetailsMap.put(details.getProductId(), details);
                     }
+
                 } else {
                     Log.e(TAG, "INAPP ürünleri alınamadı: " + billingResult.getDebugMessage());
                 }
@@ -171,12 +174,14 @@
                     .setProductList(subsList)
                     .build();
 
-            billingClient.queryProductDetailsAsync(subsParams, (billingResult, productDetailsList) -> {
+            billingClient.queryProductDetailsAsync(subsParams, (billingResult, productDetailsResult) -> {
                 if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK) {
-                    for (ProductDetails details : productDetailsList) {
+
+                    for (ProductDetails details : productDetailsResult.getProductDetailsList()) {
                         Log.d(TAG, "SUBS Ürün: " + details.getProductId());
                         productDetailsMap.put(details.getProductId(), details);
                     }
+
                 } else {
                     Log.e(TAG, "SUBS ürünleri alınamadı: " + billingResult.getDebugMessage());
                 }
@@ -394,8 +399,7 @@
 
             boolean isConsumable = productId.equals(PRODUCT_COINS_50) ||
                     productId.equals(PRODUCT_COINS_120) ||
-                    productId.equals(PRODUCT_COINS_300) ||
-                    productId.equals(PRODUCT_PREMIUM_LIFETIME);
+                    productId.equals(PRODUCT_COINS_300);
 
             // INAPP ürünler: direkt tüket
             if (isConsumable) {

@@ -23,12 +23,11 @@ import java.util.List;
 import java.util.Map;
 
 public class ReadingsAdapter extends RecyclerView.Adapter<ReadingsAdapter.ReadingViewHolder> {
-
-    private Context context;
+    private final Context context;
     private List<FortuneReading> readings;
-    private DatabaseHelper dbHelper;
-    private ReadingClickListener clickListener;
-    private Map<Integer, CountDownTimer> countDownTimers;
+    private final DatabaseHelper dbHelper;
+    private final ReadingClickListener clickListener;
+    private final Map<Integer, CountDownTimer> countDownTimers = new HashMap<>();
 
     public ReadingsAdapter(Context context, List<FortuneReading> readings,
                            DatabaseHelper dbHelper, ReadingClickListener clickListener) {
@@ -36,7 +35,6 @@ public class ReadingsAdapter extends RecyclerView.Adapter<ReadingsAdapter.Readin
         this.readings = readings;
         this.dbHelper = dbHelper;
         this.clickListener = clickListener;
-        this.countDownTimers = new HashMap<>();
     }
 
     @NonNull
@@ -49,133 +47,99 @@ public class ReadingsAdapter extends RecyclerView.Adapter<ReadingsAdapter.Readin
     @Override
     public void onBindViewHolder(@NonNull ReadingViewHolder holder, int position) {
         FortuneReading reading = readings.get(position);
-        FortuneTeller fortuneTeller = dbHelper.getFortuneTeller(reading.getFortuneTellerId());
-
+        holder.boundReadingId = reading.getId();
+        FortuneTeller teller = dbHelper.getFortuneTeller(reading.getFortuneTellerId());
 
         holder.tvReadingType.setText(reading.getReadableType());
-
-
-        if (fortuneTeller != null) {
-            holder.tvFortuneTellerName.setText(fortuneTeller.getName());
-
-
+        holder.tvUserName.setText(reading.getUserName() == null ? "Kullanıcı" : reading.getUserName());
+        if (teller != null) {
+            holder.tvFortuneTellerName.setText(teller.getName());
             Resources resources = context.getResources();
-            int resourceId = resources.getIdentifier(
-                    fortuneTeller.getIconResource(), "drawable", context.getPackageName());
-            if (resourceId != 0) {
-                holder.ivFortuneTellerIcon.setImageResource(resourceId);
-            }
+            int resourceId = resources.getIdentifier(teller.getIconResource(), "drawable", context.getPackageName());
+            if (resourceId != 0) holder.ivFortuneTellerIcon.setImageResource(resourceId);
         }
 
+        int iconId = 0;
+        String type = reading.getType();
+        if ("coffee".equals(type)) iconId = R.drawable.kahvefali;
+        else if ("tarot".equals(type)) iconId = R.drawable.tarotfali;
+        else if ("palm".equals(type)) iconId = R.drawable.elfali;
+        else if ("face".equals(type)) iconId = R.drawable.facehal;
+        if (iconId != 0) holder.ivReadingIcon.setImageResource(iconId);
 
-        holder.tvUserName.setText(reading.getUserName());
-
-
-        String readingType = reading.getType();
-        int readingIconId = 0;
-        switch (readingType) {
-            case "coffee":
-                readingIconId = R.drawable.kahvefali;
-                break;
-            case "tarot":
-                readingIconId = R.drawable.tarotfali;
-                break;
-            case "palm":
-                readingIconId = R.drawable.elfali;
-                break;
-            case "face":
-                readingIconId = R.drawable.facehal;
-                break;
-        }
-
-        if (readingIconId != 0) {
-            holder.ivReadingIcon.setImageResource(readingIconId);
-        }
-
+        CountDownTimer previous = countDownTimers.remove(reading.getId());
+        if (previous != null) previous.cancel();
 
         if (reading.isReadyToView()) {
-            holder.tvCountdown.setText("Hazır");
-            holder.tvCountdown.setTextColor(context.getResources().getColor(R.color.green));
-
-
-            if (countDownTimers.containsKey(reading.getId())) {
-                countDownTimers.get(reading.getId()).cancel();
-                countDownTimers.remove(reading.getId());
-            }
-        } else {
-
+            setStatusText(holder.tvCountdown, "Hazır", R.color.green);
+        } else if (FortuneReading.STATUS_FAILED.equals(reading.getStatus())) {
+            setStatusText(holder.tvCountdown, "İşlem başarısız", R.color.orange);
+        } else if (reading.getRemainingTime() > 0L) {
             startCountdown(holder.tvCountdown, reading);
+        } else {
+            setStatusText(holder.tvCountdown, "Yorum hazırlanıyor...", R.color.orange);
         }
 
-
         holder.cardView.setOnClickListener(v -> {
-            if (clickListener != null) {
-                clickListener.onReadingClicked(reading);
-            }
+            if (clickListener != null) clickListener.onReadingClicked(reading);
         });
     }
 
-    private void startCountdown(TextView tvCountdown, FortuneReading reading) {
-
-        if (countDownTimers.containsKey(reading.getId())) {
-            countDownTimers.get(reading.getId()).cancel();
+    private void startCountdown(TextView view, FortuneReading reading) {
+        long remaining = reading.getRemainingTime();
+        if (remaining <= 0L) {
+            setStatusText(view, "Yorum hazırlanıyor...", R.color.orange);
+            return;
         }
-
-        long remainingTime = reading.getRemainingTime();
-
-        CountDownTimer timer = new CountDownTimer(remainingTime, 1000) {
+        CountDownTimer timer = new CountDownTimer(remaining, 1000L) {
             @Override
             public void onTick(long millisUntilFinished) {
-                long seconds = millisUntilFinished / 1000;
-                long minutes = seconds / 60;
-                seconds = seconds % 60;
-
-                tvCountdown.setText(String.format("%d:%02d", minutes, seconds));
-                tvCountdown.setTextColor(context.getResources().getColor(R.color.orange));
+                long seconds = millisUntilFinished / 1000L;
+                long minutes = seconds / 60L;
+                seconds %= 60L;
+                view.setText(String.format(java.util.Locale.getDefault(), "%d:%02d", minutes, seconds));
+                view.setTextColor(context.getResources().getColor(R.color.orange));
             }
 
             @Override
             public void onFinish() {
-                tvCountdown.setText("Hazır");
-                tvCountdown.setTextColor(context.getResources().getColor(R.color.green));
-
-
-                reading.setAvailable(true);
-                dbHelper.updateReadingResult(reading.getId(), reading.getResult(), true);
-
-
+                // The estimated wait ending does not mean that the AI result is ready.
+                setStatusText(view, "Yorum hazırlanıyor...", R.color.orange);
                 countDownTimers.remove(reading.getId());
             }
         };
-
-        timer.start();
         countDownTimers.put(reading.getId(), timer);
+        timer.start();
+    }
+
+    private void setStatusText(TextView view, String text, int colorId) {
+        view.setText(text);
+        view.setTextColor(context.getResources().getColor(colorId));
     }
 
     @Override
     public void onViewRecycled(@NonNull ReadingViewHolder holder) {
         super.onViewRecycled(holder);
-
-
-        int position = holder.getAdapterPosition();
-        if (position != RecyclerView.NO_POSITION) {
-            FortuneReading reading = readings.get(position);
-
-
-            if (countDownTimers.containsKey(reading.getId())) {
-                countDownTimers.get(reading.getId()).cancel();
-            }
+        if (holder.boundReadingId != -1) {
+            CountDownTimer timer = countDownTimers.remove(holder.boundReadingId);
+            if (timer != null) timer.cancel();
+            holder.boundReadingId = -1;
         }
     }
 
     @Override
     public int getItemCount() {
-        return readings.size();
+        return readings == null ? 0 : readings.size();
     }
 
     public void updateReadings(List<FortuneReading> newReadings) {
         this.readings = newReadings;
         notifyDataSetChanged();
+    }
+
+    public void cancelAllTimers() {
+        for (CountDownTimer timer : countDownTimers.values()) timer.cancel();
+        countDownTimers.clear();
     }
 
     public static class ReadingViewHolder extends RecyclerView.ViewHolder {
@@ -186,6 +150,7 @@ public class ReadingsAdapter extends RecyclerView.Adapter<ReadingsAdapter.Readin
         TextView tvFortuneTellerName;
         TextView tvUserName;
         TextView tvCountdown;
+        int boundReadingId = -1;
 
         public ReadingViewHolder(@NonNull View itemView) {
             super(itemView);

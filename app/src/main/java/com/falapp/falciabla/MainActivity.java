@@ -7,6 +7,7 @@ import android.util.Log;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.view.Window;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
@@ -30,6 +31,8 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Ana sayfada temanın otomatik ActionBar alanını gizle.
+        supportRequestWindowFeature(Window.FEATURE_NO_TITLE);
         setContentView(R.layout.activity_main);
 
         // Initialize database helper
@@ -60,9 +63,6 @@ public class MainActivity extends AppCompatActivity {
 
         // Update UI with user data
         updateUI();
-        DatabaseHelper dbHelper = new DatabaseHelper(this);
-        User user = dbHelper.getUser();
-        // Premium kontrolü için
 
 
 
@@ -206,25 +206,25 @@ public class MainActivity extends AppCompatActivity {
 
         if (cardLoveCompatibility != null) {
             cardLoveCompatibility.setOnClickListener(v -> {
-                    Toast.makeText(this, "Aşk Uyumu açılıyor...", Toast.LENGTH_SHORT).show();
-                    try {
-                        startActivity(new Intent(MainActivity.this, LoveCompatibilityActivity.class));
-                    } catch (Exception e) {
-                        Toast.makeText(this, "Hata: " + e.getMessage(), Toast.LENGTH_LONG).show();
-                        e.printStackTrace();
-                    }
+                Toast.makeText(this, "Aşk Uyumu açılıyor...", Toast.LENGTH_SHORT).show();
+                try {
+                    startActivity(new Intent(MainActivity.this, LoveCompatibilityActivity.class));
+                } catch (Exception e) {
+                    Toast.makeText(this, "Hata: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                    e.printStackTrace();
+                }
             });
         }
 
         if (cardDreamInterpreter != null) {
             cardDreamInterpreter.setOnClickListener(v -> {
-                    Toast.makeText(this, "Rüya Yorumu açılıyor...", Toast.LENGTH_SHORT).show();
-                    try {
-                        startActivity(new Intent(MainActivity.this, DreamInterpretationActivity.class));
-                    } catch (Exception e) {
-                        Toast.makeText(this, "Hata: " + e.getMessage(), Toast.LENGTH_LONG).show();
-                        e.printStackTrace();
-                    }
+                Toast.makeText(this, "Rüya Yorumu açılıyor...", Toast.LENGTH_SHORT).show();
+                try {
+                    startActivity(new Intent(MainActivity.this, DreamInterpretationActivity.class));
+                } catch (Exception e) {
+                    Toast.makeText(this, "Hata: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                    e.printStackTrace();
+                }
             });
         }
 
@@ -258,19 +258,18 @@ public class MainActivity extends AppCompatActivity {
         // Falcı listesi ekranına geç
         Intent intent = new Intent(MainActivity.this, FortuneTellerListActivity.class);
         intent.putExtra("reading_type", readingType);
-        intent.putExtra("reading_type", readingType);
         startActivity(intent);
     }
-    
+
     // Method to add coins to user (for testing)
     private void addCoinsToUser(int amount) {
         if (currentUser != null) {
             // Add coins to user object
             currentUser.addCoins(amount);
-            
+
             // Update database
             dbHelper.updateUserCoins(currentUser.getId(), currentUser.getCoins());
-            
+
             // Update UI
             updateUI();
         }

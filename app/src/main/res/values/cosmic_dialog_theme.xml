@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- ReadingDetailActivity tarih seçici ve tarot penceresi için koyu tema -->
+    <style name="AppCosmicDatePickerDialog" parent="Theme.MaterialComponents.DayNight.Dialog.Alert">
+        <item name="colorAccent">@color/m3_cosmic_tertiary</item>
+        <item name="android:colorAccent">@color/m3_cosmic_tertiary</item>
+        <item name="android:windowBackground">@color/m3_cosmic_surface</item>
+        <item name="android:textColorPrimary">@color/m3_cosmic_on_surface</item>
+        <item name="android:textColorSecondary">@color/m3_cosmic_shimmer</item>
+        <item name="colorOnSurface">@color/m3_cosmic_on_surface</item>
+    </style>
+
+</resources>

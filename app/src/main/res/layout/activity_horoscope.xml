@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -32,61 +33,141 @@
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior"
         android:clipToPadding="false"
-        android:paddingBottom="96dp"
-        android:fillViewport="true">
+        android:fillViewport="true"
+        android:paddingBottom="104dp"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:paddingStart="18dp"
+            android:paddingTop="18dp"
+            android:paddingEnd="18dp"
+            android:paddingBottom="24dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="GÖKYÜZÜNÜN SANA MESAJI"
+                android:textColor="@color/m3_cosmic_tertiary"
+                android:textSize="12sp"
+                android:letterSpacing="0.12"
+                android:fontFamily="@font/bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Burç yorumunu keşfet"
+                android:textColor="@color/m3_cosmic_star"
+                android:textSize="25sp"
+                android:fontFamily="@font/bold"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:layout_marginBottom="20dp"
+                android:text="Burcunu seç, yıldızların bugünkü mesajını öğren."
+                android:textColor="@color/m3_cosmic_shimmer"
+                android:textSize="14sp"
+                android:fontFamily="@font/regular" />
 
             <androidx.cardview.widget.CardView
                 android:id="@+id/card_zodiac_sign"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:cardBackgroundColor="@android:color/transparent"
-                android:foreground="@drawable/bg_card_glow">
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
+                app:cardBackgroundColor="@color/m3_cosmic_surface"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="0dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:minHeight="112dp"
                     android:orientation="horizontal"
-                    android:padding="16dp"
-                    android:gravity="center_vertical">
+                    android:padding="18dp">
 
                     <ImageView
                         android:id="@+id/iv_zodiac_sign"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:src="@drawable/zodiac_aries"
-                        android:contentDescription="@string/zodiac_sign" />
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:contentDescription="@string/zodiac_sign"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/zodiac" />
 
-                    <TextView
-                        android:id="@+id/tv_zodiac_sign"
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="16dp"
-                        android:text="@string/aries"
-                        android:textColor="@color/m3_cosmic_star"
-                        android:textSize="20sp"
-                        android:fontFamily="@font/bold"
-                        android:textStyle="bold" />
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tv_zodiac_hint"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="BURCUN"
+                            android:textColor="@color/m3_cosmic_tertiary"
+                            android:textSize="11sp"
+                            android:letterSpacing="0.10"
+                            android:fontFamily="@font/bold" />
+
+                        <TextView
+                            android:id="@+id/tv_zodiac_sign"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="Burcunu seçmek için dokun"
+                            android:textColor="@color/m3_cosmic_star"
+                            android:textSize="18sp"
+                            android:fontFamily="@font/bold"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="Burç listesini aç"
+                            android:textColor="@color/m3_cosmic_shimmer"
+                            android:textSize="12sp"
+                            android:fontFamily="@font/regular" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:text="⌄"
+                        android:textColor="@color/m3_cosmic_tertiary"
+                        android:textSize="28sp"
+                        android:fontFamily="@font/bold" />
 
                 </LinearLayout>
-
             </androidx.cardview.widget.CardView>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="26dp"
+                android:text="YORUM DÖNEMİ"
+                android:textColor="@color/m3_cosmic_tertiary"
+                android:textSize="12sp"
+                android:letterSpacing="0.12"
+                android:fontFamily="@font/bold" />
 
             <com.google.android.material.tabs.TabLayout
                 android:id="@+id/tab_layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="10dp"
                 android:background="@drawable/bg_tabs_cosmic"
                 app:tabGravity="fill"
                 app:tabMode="fixed"
@@ -97,48 +178,61 @@
                 app:tabIndicatorFullWidth="false"
                 app:tabTextAppearance="@style/TextAppearance.Material3.LabelLarge" />
 
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="26dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="YILDIZLARIN MESAJI"
+                    android:textColor="@color/m3_cosmic_tertiary"
+                    android:textSize="12sp"
+                    android:letterSpacing="0.12"
+                    android:fontFamily="@font/bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="✦"
+                    android:textColor="@color/m3_cosmic_tertiary"
+                    android:textSize="20sp" />
+            </LinearLayout>
+
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp">
+                android:layout_marginTop="10dp">
 
                 <TextView
                     android:id="@+id/tv_horoscope"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
                     android:background="@drawable/bg_result_text"
-                    android:textColor="@color/m3_cosmic_on_surface"
-                    android:textSize="16sp"
                     android:fontFamily="@font/regular"
                     android:lineSpacingExtra="6sp"
-                    android:minHeight="150dp" />
+                    android:minHeight="190dp"
+                    android:padding="20dp"
+                    android:text="Burç yorumunu görmek için burcunuzu seçin."
+                    android:textColor="@color/m3_cosmic_on_surface"
+                    android:textSize="16sp" />
 
                 <ProgressBar
                     android:id="@+id/progress_bar"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
-                    android:layout_marginTop="24dp"
                     android:indeterminateTint="@color/m3_cosmic_tertiary"
                     android:visibility="gone" />
-
             </FrameLayout>
 
-            <Button
-                android:id="@+id/btn_continue_reading"
-                android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginTop="24dp"
-                android:background="@drawable/rounded_button_primary"
-                android:text="@string/continue_reading"
-                android:textColor="@color/m3_cosmic_on_tertiary"
-                android:fontFamily="@font/medium"
-                android:textSize="16sp"
-                android:elevation="4dp" />
+
 
         </LinearLayout>
-
     </androidx.core.widget.NestedScrollView>
 
     <com.google.android.material.bottomnavigation.BottomNavigationView
@@ -146,11 +240,10 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        app:menu="@menu/bottom_navigation_menu"
-        app:labelVisibilityMode="labeled"
         android:background="@drawable/bg_bottom_nav_cosmic"
         app:itemIconTint="@color/bottom_nav_item_color"
         app:itemTextColor="@color/bottom_nav_item_color"
-        />
+        app:labelVisibilityMode="labeled"
+        app:menu="@menu/bottom_navigation_menu" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

@@ -3,6 +3,7 @@ package com.falapp.falciabla.utils;
 import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
+import android.database.DatabaseUtils;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
@@ -10,31 +11,28 @@ import com.falapp.falciabla.models.FortuneReading;
 import com.falapp.falciabla.models.FortuneTeller;
 import com.falapp.falciabla.models.User;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 public class DatabaseHelper extends SQLiteOpenHelper {
 
-    // Database Version
-    private static final int DATABASE_VERSION = 1;
-
-    // Database Name
+    private static final int DATABASE_VERSION = 2;
     private static final String DATABASE_NAME = "FalApp.db";
 
-    // Table Names
     private static final String TABLE_USER = "user";
     private static final String TABLE_FORTUNE_TELLERS = "fortune_tellers";
     private static final String TABLE_READINGS = "readings";
+    private static final String TABLE_PREMIUM_USAGE = "premium_fal_usage";
 
-    // Common column names
     private static final String KEY_ID = "id";
 
-    // USER Table - column names
     private static final String KEY_USER_NAME = "name";
     private static final String KEY_USER_COINS = "coins";
     private static final String KEY_USER_IS_PREMIUM = "is_premium";
 
-    // FORTUNE_TELLERS Table - column names
     private static final String KEY_FT_NAME = "name";
     private static final String KEY_FT_ONLINE = "online";
     private static final String KEY_FT_RATING = "rating";
@@ -42,7 +40,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     private static final String KEY_FT_PRICE = "price";
     private static final String KEY_FT_ICON = "icon";
 
-    // READINGS Table - column names
     private static final String KEY_READING_TYPE = "type";
     private static final String KEY_READING_FORTUNE_TELLER_ID = "fortune_teller_id";
     private static final String KEY_READING_USER_ID = "user_id";
@@ -56,15 +53,24 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     private static final String KEY_READING_TIMESTAMP = "timestamp";
     private static final String KEY_READING_AVAILABLE_TIME = "available_time";
     private static final String KEY_READING_IS_AVAILABLE = "is_available";
+    private static final String KEY_READING_STATUS = "status";
+    private static final String KEY_READING_ERROR = "error_message";
+    private static final String KEY_READING_ATTEMPTS = "attempt_count";
+    private static final String KEY_READING_COMPLETED_AT = "completed_at";
+    private static final String KEY_READING_REQUEST_ID = "request_id";
+    private static final String KEY_READING_TAROT_CARDS = "tarot_cards";
 
-    // Create Table Statements
-    // User table create statement
+    public static final long CREATE_READING_FAILED = -1L;
+    public static final long CREATE_READING_INSUFFICIENT_COINS = -2L;
+    public static final long CREATE_READING_PREMIUM_LIMIT_REACHED = -3L;
+
+    public static final int DEFAULT_PREMIUM_DAILY_LIMIT = 10;
+
     private static final String CREATE_TABLE_USER = "CREATE TABLE " + TABLE_USER + "("
             + KEY_ID + " INTEGER PRIMARY KEY,"
             + KEY_USER_NAME + " TEXT,"
             + KEY_USER_COINS + " INTEGER,"
-            + KEY_USER_IS_PREMIUM + " INTEGER DEFAULT 0" + ")";
-
+            + KEY_USER_IS_PREMIUM + " INTEGER DEFAULT 0)";
 
     private static final String CREATE_TABLE_FORTUNE_TELLERS = "CREATE TABLE " + TABLE_FORTUNE_TELLERS + "("
             + KEY_ID + " INTEGER PRIMARY KEY,"
@@ -73,8 +79,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             + KEY_FT_RATING + " REAL,"
             + KEY_FT_SPECIALTIES + " TEXT,"
             + KEY_FT_PRICE + " INTEGER,"
-            + KEY_FT_ICON + " TEXT" + ")";
-
+            + KEY_FT_ICON + " TEXT)";
 
     private static final String CREATE_TABLE_READINGS = "CREATE TABLE " + TABLE_READINGS + "("
             + KEY_ID + " INTEGER PRIMARY KEY,"
@@ -90,51 +95,95 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             + KEY_READING_RESULT + " TEXT,"
             + KEY_READING_TIMESTAMP + " INTEGER,"
             + KEY_READING_AVAILABLE_TIME + " INTEGER,"
-            + KEY_READING_IS_AVAILABLE + " INTEGER DEFAULT 0" + ")";
+            + KEY_READING_IS_AVAILABLE + " INTEGER DEFAULT 0,"
+            + KEY_READING_STATUS + " TEXT NOT NULL DEFAULT 'PENDING',"
+            + KEY_READING_ERROR + " TEXT,"
+            + KEY_READING_ATTEMPTS + " INTEGER NOT NULL DEFAULT 0,"
+            + KEY_READING_COMPLETED_AT + " INTEGER NOT NULL DEFAULT 0,"
+            + KEY_READING_REQUEST_ID + " TEXT,"
+            + KEY_READING_TAROT_CARDS + " TEXT)";
+
+    private static final String CREATE_TABLE_PREMIUM_USAGE = "CREATE TABLE " + TABLE_PREMIUM_USAGE + "("
+            + "user_id INTEGER NOT NULL,"
+            + "usage_date TEXT NOT NULL,"
+            + "used_count INTEGER NOT NULL DEFAULT 0,"
+            + "PRIMARY KEY(user_id, usage_date))";
 
     public DatabaseHelper(Context context) {
-        super(context, DATABASE_NAME, null, DATABASE_VERSION);
+        super(context.getApplicationContext(), DATABASE_NAME, null, DATABASE_VERSION);
     }
 
     @Override
     public void onCreate(SQLiteDatabase db) {
-
         db.execSQL(CREATE_TABLE_USER);
         db.execSQL(CREATE_TABLE_FORTUNE_TELLERS);
         db.execSQL(CREATE_TABLE_READINGS);
-
-
+        db.execSQL(CREATE_TABLE_PREMIUM_USAGE);
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS idx_readings_request_id ON "
+                + TABLE_READINGS + "(" + KEY_READING_REQUEST_ID + ")");
         initializeFortuneTellers(db);
     }
 
+    /**
+     * Non-destructive migration from schema v1 to v2.
+     * Existing user, teller and reading rows are intentionally retained.
+     */
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        // Drop older tables if existed
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_USER);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_FORTUNE_TELLERS);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_READINGS);
+        if (oldVersion < 2) {
+            db.execSQL("ALTER TABLE " + TABLE_READINGS + " ADD COLUMN "
+                    + KEY_READING_STATUS + " TEXT NOT NULL DEFAULT 'PENDING'");
+            db.execSQL("ALTER TABLE " + TABLE_READINGS + " ADD COLUMN "
+                    + KEY_READING_ERROR + " TEXT");
+            db.execSQL("ALTER TABLE " + TABLE_READINGS + " ADD COLUMN "
+                    + KEY_READING_ATTEMPTS + " INTEGER NOT NULL DEFAULT 0");
+            db.execSQL("ALTER TABLE " + TABLE_READINGS + " ADD COLUMN "
+                    + KEY_READING_COMPLETED_AT + " INTEGER NOT NULL DEFAULT 0");
+            db.execSQL("ALTER TABLE " + TABLE_READINGS + " ADD COLUMN "
+                    + KEY_READING_REQUEST_ID + " TEXT");
+            db.execSQL("ALTER TABLE " + TABLE_READINGS + " ADD COLUMN "
+                    + KEY_READING_TAROT_CARDS + " TEXT");
 
+            // Preserve the legacy availability signal, but never mark an empty result completed.
+            db.execSQL("UPDATE " + TABLE_READINGS + " SET " + KEY_READING_STATUS
+                    + " = CASE WHEN " + KEY_READING_IS_AVAILABLE + " = 1 AND "
+                    + KEY_READING_RESULT + " IS NOT NULL AND TRIM(" + KEY_READING_RESULT
+                    + ") <> '' THEN 'COMPLETED' ELSE 'PENDING' END");
 
-        onCreate(db);
+            // Known legacy API error strings are migrated to FAILED, not displayed as readings.
+            db.execSQL("UPDATE " + TABLE_READINGS + " SET " + KEY_READING_STATUS
+                    + " = 'FAILED', " + KEY_READING_ERROR + " = " + KEY_READING_RESULT
+                    + " WHERE " + KEY_READING_STATUS + " = 'COMPLETED' AND "
+                    + KEY_READING_RESULT + " IN ("
+                    + "'Fal yorumunuz oluşturulamadı.',"
+                    + "'Fal fotoğrafı bulunamadı.',"
+                    + "'Fotoğraf boyutu çok büyük.',"
+                    + "'Fal isteği hazırlanamadı.',"
+                    + "'Oturum doğrulanamadı.',"
+                    + "'Fal oluşturulurken bir sorun oluştu.',"
+                    + "'Fal sonucu oluşturulamadı.',"
+                    + "'Fal okunurken bir bağlantı sorunu oluştu.',"
+                    + "'Tarot kartları seçilmedi.'"
+                    + ")");
+
+            db.execSQL("UPDATE " + TABLE_READINGS + " SET " + KEY_READING_COMPLETED_AT
+                    + " = " + KEY_READING_TIMESTAMP + " WHERE " + KEY_READING_STATUS
+                    + " = 'COMPLETED' AND " + KEY_READING_COMPLETED_AT + " = 0");
+
+            db.execSQL(CREATE_TABLE_PREMIUM_USAGE);
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS idx_readings_request_id ON "
+                    + TABLE_READINGS + "(" + KEY_READING_REQUEST_ID + ")");
+        }
     }
 
-
     private void initializeFortuneTellers(SQLiteDatabase db) {
-        String[] names = {"Falcı Abla", "Müneccim Kadın", "Kahveci Merve", "Ruhşen Ana", "Tarotçu Kübra", "Sırlar Kraliçesi", "Azize", "Dede"};
-        String[] specialties = {
-                "aşk,para,sağlık",
-                "kariyer,aile,arkadaş",
-                "aşk,sağlık,aile",
-                "para,kariyer,arkadaş",
-                "aşk,para,kariyer",
-                "sağlık,aile,para",
-                "aşk,arkadaş,kariyer",
-                "aile,sağlık,para"
-        };
-        String[] icons = {
-                "falci", "fortune_teller_2", "fortune_teller_3", "fortune_teller_4",
-                "fortune_teller_5", "fortune_teller_6", "fortune_teller_7", "fortune_teller_8"
-        };
+        String[] names = {"Falcı Abla", "Müneccim Kadın", "Kahveci Merve", "Ruhşen Ana",
+                "Tarotçu Kübra", "Sırlar Kraliçesi", "Azize", "Dede"};
+        String[] specialties = {"aşk,para,sağlık", "kariyer,aile,arkadaş", "aşk,sağlık,aile",
+                "para,kariyer,arkadaş", "aşk,para,kariyer", "sağlık,aile,para",
+                "aşk,arkadaş,kariyer", "aile,sağlık,para"};
+        String[] icons = {"falci", "fortune_teller_2", "fortune_teller_3", "fortune_teller_4",
+                "fortune_teller_5", "fortune_teller_6", "fortune_teller_7", "fortune_teller_8"};
 
         for (int i = 0; i < names.length; i++) {
             ContentValues values = new ContentValues();
@@ -148,130 +197,156 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
-
     public long addUser(User user) {
-        SQLiteDatabase db = this.getWritableDatabase();
-
+        SQLiteDatabase db = getWritableDatabase();
         ContentValues values = new ContentValues();
         values.put(KEY_USER_NAME, user.getName());
         values.put(KEY_USER_COINS, user.getCoins());
         values.put(KEY_USER_IS_PREMIUM, user.isPremium() ? 1 : 0);
-
-
         long id = db.insert(TABLE_USER, null, values);
-
-        db.close();
         return id;
     }
 
     public User getUser() {
-        SQLiteDatabase db = this.getReadableDatabase();
-
-        String selectQuery = "SELECT * FROM " + TABLE_USER + " LIMIT 1";
-        Cursor cursor = db.rawQuery(selectQuery, null);
-
-        User user = null;
-        if (cursor.moveToFirst()) {
-            user = new User(
-                    cursor.getInt(cursor.getColumnIndex(KEY_ID)),
-                    cursor.getString(cursor.getColumnIndex(KEY_USER_NAME)),
-                    cursor.getInt(cursor.getColumnIndex(KEY_USER_COINS)),
-                    cursor.getInt(cursor.getColumnIndex(KEY_USER_IS_PREMIUM)) == 1
+        SQLiteDatabase db = getReadableDatabase();
+        try (Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_USER + " LIMIT 1", null)) {
+            if (!cursor.moveToFirst()) return null;
+            return new User(
+                    cursor.getInt(cursor.getColumnIndexOrThrow(KEY_ID)),
+                    cursor.getString(cursor.getColumnIndexOrThrow(KEY_USER_NAME)),
+                    cursor.getInt(cursor.getColumnIndexOrThrow(KEY_USER_COINS)),
+                    cursor.getInt(cursor.getColumnIndexOrThrow(KEY_USER_IS_PREMIUM)) == 1
             );
         }
-
-        cursor.close();
-        db.close();
-        return user;
     }
 
     public int updateUserCoins(int userId, int newCoins) {
-        SQLiteDatabase db = this.getWritableDatabase();
-
+        SQLiteDatabase db = getWritableDatabase();
         ContentValues values = new ContentValues();
-        values.put(KEY_USER_COINS, newCoins);
-
-        // Updating row
-        int result = db.update(TABLE_USER, values, KEY_ID + " = ?",
+        values.put(KEY_USER_COINS, Math.max(0, newCoins));
+        return db.update(TABLE_USER, values, KEY_ID + " = ?",
                 new String[]{String.valueOf(userId)});
-
-        db.close();
-        return result;
     }
 
     public int updateUserPremium(int userId, boolean isPremium) {
-        SQLiteDatabase db = this.getWritableDatabase();
-
+        SQLiteDatabase db = getWritableDatabase();
         ContentValues values = new ContentValues();
         values.put(KEY_USER_IS_PREMIUM, isPremium ? 1 : 0);
-
-        // Updating row
-        int result = db.update(TABLE_USER, values, KEY_ID + " = ?",
+        return db.update(TABLE_USER, values, KEY_ID + " = ?",
                 new String[]{String.valueOf(userId)});
+    }
 
-        db.close();
+    public List<FortuneTeller> getAllFortuneTellers() {
+        List<FortuneTeller> result = new ArrayList<>();
+        SQLiteDatabase db = getReadableDatabase();
+        try (Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_FORTUNE_TELLERS, null)) {
+            while (cursor.moveToNext()) result.add(readFortuneTeller(cursor));
+        }
         return result;
     }
 
-    // FORTUNE_TELLERS table methods
-    public List<FortuneTeller> getAllFortuneTellers() {
-        List<FortuneTeller> fortuneTellers = new ArrayList<>();
-        String selectQuery = "SELECT * FROM " + TABLE_FORTUNE_TELLERS;
-
-        SQLiteDatabase db = this.getReadableDatabase();
-        Cursor cursor = db.rawQuery(selectQuery, null);
-
-        if (cursor.moveToFirst()) {
-            do {
-                FortuneTeller fortuneTeller = new FortuneTeller(
-                        cursor.getInt(cursor.getColumnIndex(KEY_ID)),
-                        cursor.getString(cursor.getColumnIndex(KEY_FT_NAME)),
-                        cursor.getInt(cursor.getColumnIndex(KEY_FT_ONLINE)) == 1,
-                        cursor.getFloat(cursor.getColumnIndex(KEY_FT_RATING)),
-                        cursor.getString(cursor.getColumnIndex(KEY_FT_SPECIALTIES)),
-                        cursor.getInt(cursor.getColumnIndex(KEY_FT_PRICE)),
-                        cursor.getString(cursor.getColumnIndex(KEY_FT_ICON))
-                );
-
-                fortuneTellers.add(fortuneTeller);
-            } while (cursor.moveToNext());
-        }
-
-        cursor.close();
-        db.close();
-        return fortuneTellers;
-    }
-
     public FortuneTeller getFortuneTeller(int id) {
-        SQLiteDatabase db = this.getReadableDatabase();
-
-        Cursor cursor = db.query(TABLE_FORTUNE_TELLERS, null, KEY_ID + " = ?",
-                new String[]{String.valueOf(id)}, null, null, null, null);
-
-        FortuneTeller fortuneTeller = null;
-        if (cursor != null) {
-            if (cursor.moveToFirst()) {
-                fortuneTeller = new FortuneTeller(
-                        cursor.getInt(cursor.getColumnIndex(KEY_ID)),
-                        cursor.getString(cursor.getColumnIndex(KEY_FT_NAME)),
-                        cursor.getInt(cursor.getColumnIndex(KEY_FT_ONLINE)) == 1,
-                        cursor.getFloat(cursor.getColumnIndex(KEY_FT_RATING)),
-                        cursor.getString(cursor.getColumnIndex(KEY_FT_SPECIALTIES)),
-                        cursor.getInt(cursor.getColumnIndex(KEY_FT_PRICE)),
-                        cursor.getString(cursor.getColumnIndex(KEY_FT_ICON))
-                );
-            }
-            cursor.close();
+        SQLiteDatabase db = getReadableDatabase();
+        try (Cursor cursor = db.query(TABLE_FORTUNE_TELLERS, null, KEY_ID + " = ?",
+                new String[]{String.valueOf(id)}, null, null, null)) {
+            return cursor.moveToFirst() ? readFortuneTeller(cursor) : null;
         }
-
-        db.close();
-        return fortuneTeller;
     }
 
-    // READINGS table methods
-    public long addReading(FortuneReading reading) {
-        SQLiteDatabase db = this.getWritableDatabase();
+    private FortuneTeller readFortuneTeller(Cursor cursor) {
+        return new FortuneTeller(
+                cursor.getInt(cursor.getColumnIndexOrThrow(KEY_ID)),
+                cursor.getString(cursor.getColumnIndexOrThrow(KEY_FT_NAME)),
+                cursor.getInt(cursor.getColumnIndexOrThrow(KEY_FT_ONLINE)) == 1,
+                cursor.getFloat(cursor.getColumnIndexOrThrow(KEY_FT_RATING)),
+                cursor.getString(cursor.getColumnIndexOrThrow(KEY_FT_SPECIALTIES)),
+                cursor.getInt(cursor.getColumnIndexOrThrow(KEY_FT_PRICE)),
+                cursor.getString(cursor.getColumnIndexOrThrow(KEY_FT_ICON))
+        );
+    }
 
+    /** Legacy insert method retained for compatibility. */
+    public long addReading(FortuneReading reading) {
+        SQLiteDatabase db = getWritableDatabase();
+        long id = db.insert(TABLE_READINGS, null, readingToValues(reading));
+        if (id > 0) reading.setId((int) id);
+        return id;
+    }
+
+    /**
+     * Creates a reading and consumes either coins or one Premium daily use in one SQLite transaction.
+     * Return values: positive reading id, CREATE_READING_INSUFFICIENT_COINS,
+     * CREATE_READING_PREMIUM_LIMIT_REACHED, or CREATE_READING_FAILED.
+     */
+    public long createReadingTransaction(FortuneReading reading, boolean premium,
+                                         int coinPrice, int dailyPremiumLimit) {
+        if (reading == null || reading.getRequestId() == null
+                || reading.getRequestId().trim().isEmpty()) {
+            return CREATE_READING_FAILED;
+        }
+
+        SQLiteDatabase db = getWritableDatabase();
+        long result = CREATE_READING_FAILED;
+        db.beginTransaction();
+        try {
+            // Idempotency: a repeated submission with the same request id returns the existing row.
+            try (Cursor existing = db.query(TABLE_READINGS, new String[]{KEY_ID},
+                    KEY_READING_REQUEST_ID + " = ?",
+                    new String[]{reading.getRequestId()}, null, null, null)) {
+                if (existing.moveToFirst()) {
+                    result = existing.getLong(0);
+                    db.setTransactionSuccessful();
+                    return result;
+                }
+            }
+
+            if (premium) {
+                String usageDate = getLocalUsageDate();
+                db.execSQL("INSERT OR IGNORE INTO " + TABLE_PREMIUM_USAGE
+                                + " (user_id, usage_date, used_count) VALUES (?, ?, 0)",
+                        new Object[]{reading.getUserId(), usageDate});
+                db.execSQL("UPDATE " + TABLE_PREMIUM_USAGE
+                                + " SET used_count = used_count + 1"
+                                + " WHERE user_id = ? AND usage_date = ? AND used_count < ?",
+                        new Object[]{reading.getUserId(), usageDate,
+                                Math.max(1, dailyPremiumLimit)});
+                long changed = DatabaseUtils.longForQuery(db, "SELECT changes()", null);
+                if (changed != 1L) {
+                    result = CREATE_READING_PREMIUM_LIMIT_REACHED;
+                    return result;
+                }
+            } else {
+                int safePrice = Math.max(0, coinPrice);
+                db.execSQL("UPDATE " + TABLE_USER + " SET " + KEY_USER_COINS
+                                + " = " + KEY_USER_COINS + " - ? WHERE " + KEY_ID
+                                + " = ? AND " + KEY_USER_COINS + " >= ?",
+                        new Object[]{safePrice, reading.getUserId(), safePrice});
+                long changed = DatabaseUtils.longForQuery(db, "SELECT changes()", null);
+                if (changed != 1L) {
+                    result = CREATE_READING_INSUFFICIENT_COINS;
+                    return result;
+                }
+            }
+
+            ContentValues values = readingToValues(reading);
+            values.put(KEY_READING_STATUS, FortuneReading.STATUS_PENDING);
+            values.put(KEY_READING_IS_AVAILABLE, 0);
+            long insertedId = db.insert(TABLE_READINGS, null, values);
+            if (insertedId <= 0L) return CREATE_READING_FAILED;
+
+            reading.setId((int) insertedId);
+            reading.setStatus(FortuneReading.STATUS_PENDING);
+            db.setTransactionSuccessful();
+            result = insertedId;
+            return result;
+        } catch (Exception e) {
+            return CREATE_READING_FAILED;
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    private ContentValues readingToValues(FortuneReading reading) {
         ContentValues values = new ContentValues();
         values.put(KEY_READING_TYPE, reading.getType());
         values.put(KEY_READING_FORTUNE_TELLER_ID, reading.getFortuneTellerId());
@@ -286,97 +361,167 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put(KEY_READING_TIMESTAMP, reading.getTimestamp());
         values.put(KEY_READING_AVAILABLE_TIME, reading.getAvailableTime());
         values.put(KEY_READING_IS_AVAILABLE, reading.isAvailable() ? 1 : 0);
-
-        // Insert row
-        long id = db.insert(TABLE_READINGS, null, values);
-
-        db.close();
-        return id;
+        values.put(KEY_READING_STATUS, reading.getStatus());
+        values.put(KEY_READING_ERROR, reading.getErrorMessage());
+        values.put(KEY_READING_ATTEMPTS, reading.getAttemptCount());
+        values.put(KEY_READING_COMPLETED_AT, reading.getCompletedAt());
+        values.put(KEY_READING_REQUEST_ID, reading.getRequestId());
+        values.put(KEY_READING_TAROT_CARDS, reading.getTarotCardsJson());
+        return values;
     }
 
     public List<FortuneReading> getAllReadingsForUser(int userId) {
         List<FortuneReading> readings = new ArrayList<>();
-
-        String selectQuery = "SELECT * FROM " + TABLE_READINGS +
-                " WHERE " + KEY_READING_USER_ID + " = ? ORDER BY " +
-                KEY_READING_TIMESTAMP + " DESC";
-
-        SQLiteDatabase db = this.getReadableDatabase();
-        Cursor cursor = db.rawQuery(selectQuery, new String[]{String.valueOf(userId)});
-
-        if (cursor.moveToFirst()) {
-            do {
-                FortuneReading reading = new FortuneReading(
-                        cursor.getInt(cursor.getColumnIndex(KEY_ID)),
-                        cursor.getString(cursor.getColumnIndex(KEY_READING_TYPE)),
-                        cursor.getInt(cursor.getColumnIndex(KEY_READING_FORTUNE_TELLER_ID)),
-                        cursor.getInt(cursor.getColumnIndex(KEY_READING_USER_ID)),
-                        cursor.getString(cursor.getColumnIndex(KEY_READING_TOPICS)),
-                        cursor.getString(cursor.getColumnIndex(KEY_READING_USER_NAME)),
-                        cursor.getString(cursor.getColumnIndex(KEY_READING_BIRTH_DATE)),
-                        cursor.getString(cursor.getColumnIndex(KEY_READING_RELATIONSHIP_STATUS)),
-                        cursor.getString(cursor.getColumnIndex(KEY_READING_JOB_STATUS)),
-                        cursor.getString(cursor.getColumnIndex(KEY_READING_PHOTO_PATH)),
-                        cursor.getString(cursor.getColumnIndex(KEY_READING_RESULT)),
-                        cursor.getLong(cursor.getColumnIndex(KEY_READING_TIMESTAMP)),
-                        cursor.getLong(cursor.getColumnIndex(KEY_READING_AVAILABLE_TIME)),
-                        cursor.getInt(cursor.getColumnIndex(KEY_READING_IS_AVAILABLE)) == 1
-                );
-
-                readings.add(reading);
-            } while (cursor.moveToNext());
+        SQLiteDatabase db = getReadableDatabase();
+        try (Cursor cursor = db.query(TABLE_READINGS, null, KEY_READING_USER_ID + " = ?",
+                new String[]{String.valueOf(userId)}, null, null,
+                KEY_READING_TIMESTAMP + " DESC")) {
+            while (cursor.moveToNext()) readings.add(readReading(cursor));
         }
-
-        cursor.close();
-        db.close();
         return readings;
     }
 
-    public int updateReadingResult(int readingId, String result, boolean isAvailable) {
-        SQLiteDatabase db = this.getWritableDatabase();
-
-        ContentValues values = new ContentValues();
-        values.put(KEY_READING_RESULT, result);
-        values.put(KEY_READING_IS_AVAILABLE, isAvailable ? 1 : 0);
-
-
-        int updateResult = db.update(TABLE_READINGS, values, KEY_ID + " = ?",
-                new String[]{String.valueOf(readingId)});
-
-        db.close();
-        return updateResult;
+    public FortuneReading getReading(int readingId) {
+        SQLiteDatabase db = getReadableDatabase();
+        try (Cursor cursor = db.query(TABLE_READINGS, null, KEY_ID + " = ?",
+                new String[]{String.valueOf(readingId)}, null, null, null)) {
+            return cursor.moveToFirst() ? readReading(cursor) : null;
+        }
     }
 
-    public FortuneReading getReading(int readingId) {
-        SQLiteDatabase db = this.getReadableDatabase();
+    private FortuneReading readReading(Cursor cursor) {
+        String result = cursor.getString(cursor.getColumnIndexOrThrow(KEY_READING_RESULT));
+        String status = cursor.getString(cursor.getColumnIndexOrThrow(KEY_READING_STATUS));
+        boolean available = FortuneReading.STATUS_COMPLETED.equals(status);
+        return new FortuneReading(
+                cursor.getInt(cursor.getColumnIndexOrThrow(KEY_ID)),
+                cursor.getString(cursor.getColumnIndexOrThrow(KEY_READING_TYPE)),
+                cursor.getInt(cursor.getColumnIndexOrThrow(KEY_READING_FORTUNE_TELLER_ID)),
+                cursor.getInt(cursor.getColumnIndexOrThrow(KEY_READING_USER_ID)),
+                cursor.getString(cursor.getColumnIndexOrThrow(KEY_READING_TOPICS)),
+                cursor.getString(cursor.getColumnIndexOrThrow(KEY_READING_USER_NAME)),
+                cursor.getString(cursor.getColumnIndexOrThrow(KEY_READING_BIRTH_DATE)),
+                cursor.getString(cursor.getColumnIndexOrThrow(KEY_READING_RELATIONSHIP_STATUS)),
+                cursor.getString(cursor.getColumnIndexOrThrow(KEY_READING_JOB_STATUS)),
+                cursor.getString(cursor.getColumnIndexOrThrow(KEY_READING_PHOTO_PATH)),
+                result,
+                cursor.getLong(cursor.getColumnIndexOrThrow(KEY_READING_TIMESTAMP)),
+                cursor.getLong(cursor.getColumnIndexOrThrow(KEY_READING_AVAILABLE_TIME)),
+                available,
+                status,
+                cursor.getString(cursor.getColumnIndexOrThrow(KEY_READING_ERROR)),
+                cursor.getInt(cursor.getColumnIndexOrThrow(KEY_READING_ATTEMPTS)),
+                cursor.getLong(cursor.getColumnIndexOrThrow(KEY_READING_COMPLETED_AT)),
+                cursor.getString(cursor.getColumnIndexOrThrow(KEY_READING_REQUEST_ID)),
+                cursor.getString(cursor.getColumnIndexOrThrow(KEY_READING_TAROT_CARDS))
+        );
+    }
 
-        Cursor cursor = db.query(TABLE_READINGS, null, KEY_ID + " = ?",
-                new String[]{String.valueOf(readingId)}, null, null, null, null);
-
-        FortuneReading reading = null;
-        if (cursor != null) {
-            if (cursor.moveToFirst()) {
-                reading = new FortuneReading(
-                        cursor.getInt(cursor.getColumnIndex(KEY_ID)),
-                        cursor.getString(cursor.getColumnIndex(KEY_READING_TYPE)),
-                        cursor.getInt(cursor.getColumnIndex(KEY_READING_FORTUNE_TELLER_ID)),
-                        cursor.getInt(cursor.getColumnIndex(KEY_READING_USER_ID)),
-                        cursor.getString(cursor.getColumnIndex(KEY_READING_TOPICS)),
-                        cursor.getString(cursor.getColumnIndex(KEY_READING_USER_NAME)),
-                        cursor.getString(cursor.getColumnIndex(KEY_READING_BIRTH_DATE)),
-                        cursor.getString(cursor.getColumnIndex(KEY_READING_RELATIONSHIP_STATUS)),
-                        cursor.getString(cursor.getColumnIndex(KEY_READING_JOB_STATUS)),
-                        cursor.getString(cursor.getColumnIndex(KEY_READING_PHOTO_PATH)),
-                        cursor.getString(cursor.getColumnIndex(KEY_READING_RESULT)),
-                        cursor.getLong(cursor.getColumnIndex(KEY_READING_TIMESTAMP)),
-                        cursor.getLong(cursor.getColumnIndex(KEY_READING_AVAILABLE_TIME)),
-                        cursor.getInt(cursor.getColumnIndex(KEY_READING_IS_AVAILABLE)) == 1
-                );
-            }
-            cursor.close();
+    /** Compatibility method. New service code should call completeReading/markReadingFailed. */
+    public int updateReadingResult(int readingId, String result, boolean isAvailable) {
+        if (isKnownFailureText(result)) return markReadingFailed(readingId, result);
+        if (isAvailable && result != null && !result.trim().isEmpty()) {
+            return completeReading(readingId, result);
         }
+        return updateReadingStatus(readingId, FortuneReading.STATUS_PENDING, null, null);
+    }
 
-        db.close();
-        return reading;
+    public int updateReadingStatus(int readingId, String status, String result, String errorMessage) {
+        if (!isValidStatus(status)) return 0;
+        if (FortuneReading.STATUS_COMPLETED.equals(status)
+                && (result == null || result.trim().isEmpty() || isKnownFailureText(result))) {
+            return 0;
+        }
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(KEY_READING_STATUS, status);
+        values.put(KEY_READING_IS_AVAILABLE,
+                FortuneReading.STATUS_COMPLETED.equals(status) ? 1 : 0);
+        values.put(KEY_READING_RESULT, result);
+        values.put(KEY_READING_ERROR, errorMessage);
+        if (FortuneReading.STATUS_COMPLETED.equals(status)) {
+            values.put(KEY_READING_COMPLETED_AT, System.currentTimeMillis());
+        } else if (FortuneReading.STATUS_PENDING.equals(status)
+                || FortuneReading.STATUS_PROCESSING.equals(status)) {
+            values.put(KEY_READING_COMPLETED_AT, 0L);
+        }
+        return db.update(TABLE_READINGS, values, KEY_ID + " = ?",
+                new String[]{String.valueOf(readingId)});
+    }
+
+
+    public int markReadingProcessing(int readingId) {
+        SQLiteDatabase db = getWritableDatabase();
+
+        db.execSQL("UPDATE " + TABLE_READINGS + " SET "
+                        + KEY_READING_STATUS + " = ?, "
+                        + KEY_READING_IS_AVAILABLE + " = 0, "
+                        + KEY_READING_ERROR + " = NULL, "
+                        + KEY_READING_ATTEMPTS + " = "
+                        + KEY_READING_ATTEMPTS + " + 1"
+                        + " WHERE " + KEY_ID + " = ? AND "
+                        + KEY_READING_STATUS + " IN (?, ?, ?)",
+                new Object[]{
+                        FortuneReading.STATUS_PROCESSING,
+                        readingId,
+                        FortuneReading.STATUS_PENDING,
+                        FortuneReading.STATUS_FAILED,
+                        FortuneReading.STATUS_PROCESSING
+                });
+
+        return (int) DatabaseUtils.longForQuery(
+                db, "SELECT changes()", null);
+    }
+
+
+    public int completeReading(int readingId, String result) {
+        if (result == null || result.trim().isEmpty() || isKnownFailureText(result)) return 0;
+        return updateReadingStatus(readingId, FortuneReading.STATUS_COMPLETED, result, null);
+    }
+
+    public int markReadingFailed(int readingId, String errorMessage) {
+        String safeMessage = (errorMessage == null || errorMessage.trim().isEmpty())
+                ? "Fal hazırlanırken bir hata oluştu. Yeniden deneyebilirsiniz." : errorMessage;
+        return updateReadingStatus(readingId, FortuneReading.STATUS_FAILED, null, safeMessage);
+    }
+
+    public int getPremiumFalUsedCount(int userId, String usageDate) {
+        SQLiteDatabase db = getReadableDatabase();
+        try (Cursor cursor = db.rawQuery("SELECT used_count FROM " + TABLE_PREMIUM_USAGE
+                        + " WHERE user_id = ? AND usage_date = ?",
+                new String[]{String.valueOf(userId), usageDate})) {
+            return cursor.moveToFirst() ? cursor.getInt(0) : 0;
+        }
+    }
+
+    public int getPremiumFalRemainingCount(int userId, int dailyLimit) {
+        return Math.max(0, dailyLimit - getPremiumFalUsedCount(userId, getLocalUsageDate()));
+    }
+
+    private String getLocalUsageDate() {
+        // App's local calendar day; server-side quota will later be authoritative.
+        SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd", Locale.US);
+        return format.format(new Date());
+    }
+
+    private boolean isValidStatus(String status) {
+        return FortuneReading.STATUS_PENDING.equals(status)
+                || FortuneReading.STATUS_PROCESSING.equals(status)
+                || FortuneReading.STATUS_COMPLETED.equals(status)
+                || FortuneReading.STATUS_FAILED.equals(status);
+    }
+
+    private boolean isKnownFailureText(String value) {
+        if (value == null) return false;
+        String text = value.trim();
+        return text.equals("Fal yorumunuz oluşturulamadı.")
+                || text.equals("Fal fotoğrafı bulunamadı.")
+                || text.equals("Fotoğraf boyutu çok büyük.")
+                || text.equals("Fal isteği hazırlanamadı.")
+                || text.equals("Oturum doğrulanamadı.")
+                || text.equals("Fal oluşturulurken bir sorun oluştu.")
+                || text.equals("Fal sonucu oluşturulamadı.")
+                || text.equals("Fal okunurken bir bağlantı sorunu oluştu.")
+                || text.equals("Tarot kartları seçilmedi.");
     }
 }

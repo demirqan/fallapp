@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -11,8 +12,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@android:color/transparent"
-        app:elevation="0dp"
-        android:theme="@style/AppTheme.AppBarOverlay">
+        android:theme="@style/AppTheme.AppBarOverlay"
+        app:elevation="0dp">
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
@@ -32,100 +33,157 @@
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:clipToPadding="false"
+        android:paddingBottom="24dp"
+        android:overScrollMode="never"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:paddingStart="16dp"
+            android:paddingTop="12dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="24dp">
 
+            <!-- Falcı bilgisi: arka plan artık çocuk görünümlerinin üstünü örtmez. -->
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardCornerRadius="16dp"
+                app:cardCornerRadius="18dp"
                 app:cardElevation="0dp"
-                app:cardBackgroundColor="@android:color/transparent"
-                android:foreground="@drawable/bg_card_cosmic">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/fortune_teller"
-                        android:textColor="@color/m3_cosmic_outline"
-                        android:textSize="14sp"
-                        android:fontFamily="@font/regular" />
-
-                    <TextView
-                        android:id="@+id/tv_fortune_teller_name"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="Sinem"
-                        android:textColor="@color/m3_cosmic_star"
-                        android:textSize="18sp"
-                        android:fontFamily="@font/bold"
-                        android:textStyle="bold" />
-
-                </LinearLayout>
-
-            </androidx.cardview.widget.CardView>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="@string/topics_interested_in"
-                android:textColor="@color/m3_cosmic_star"
-                android:textSize="16sp"
-                android:fontFamily="@font/bold"
-                android:textStyle="bold" />
-
-            <LinearLayout
-                android:id="@+id/ll_topics"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:layout_marginTop="8dp">
-
-                <!-- Topic checkboxes will be added here programmatically -->
-
-            </LinearLayout>
-
-            <androidx.cardview.widget.CardView
-                android:id="@+id/card_premium"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:cardBackgroundColor="@android:color/transparent"
-                android:foreground="@drawable/bg_premium_card_cosmic">
+                app:cardBackgroundColor="@android:color/transparent">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:padding="16dp"
-                    android:gravity="center_vertical">
+                    android:gravity="center_vertical"
+                    android:padding="18dp"
+                    android:background="@drawable/bg_card_cosmic">
 
-                    <ImageView
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:src="@drawable/ic_premium"
-                        android:contentDescription="@string/premium" />
+                    <TextView
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:gravity="center"
+                        android:text="✦"
+                        android:textColor="@color/m3_cosmic_tertiary"
+                        android:textSize="30sp"
+                        android:background="@drawable/bg_topic_chip" />
 
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:layout_marginStart="16dp"
+                        android:layout_marginStart="14dp"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/fortune_teller"
+                            android:textColor="@color/m3_cosmic_outline"
+                            android:textSize="13sp"
+                            android:fontFamily="@font/regular" />
+
+                        <TextView
+                            android:id="@+id/tv_fortune_teller_name"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text="Sinem"
+                            android:textColor="@color/m3_cosmic_star"
+                            android:textSize="19sp"
+                            android:fontFamily="@font/bold"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text="Fal yorumun için bilgilerini tamamla"
+                            android:textColor="@color/m3_cosmic_shimmer"
+                            android:textSize="12sp"
+                            android:fontFamily="@font/regular" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:src="@drawable/ic_premium"
+                        android:contentDescription="@string/premium"
+                        app:tint="@color/m3_cosmic_tertiary" />
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <!-- Konu seçimi -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/topics_interested_in"
+                    android:textColor="@color/m3_cosmic_star"
+                    android:textSize="18sp"
+                    android:fontFamily="@font/bold"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="En fazla üç konu seçebilirsin."
+                    android:textColor="@color/m3_cosmic_shimmer"
+                    android:textSize="13sp"
+                    android:fontFamily="@font/regular" />
+
+                <LinearLayout
+                    android:id="@+id/ll_topics"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:orientation="vertical">
+                    <!-- Konu seçenekleri Java tarafından iki sütun halinde eklenir. -->
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Premium kart -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/card_premium"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="22dp"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="0dp"
+                app:cardBackgroundColor="@android:color/transparent">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:padding="16dp"
+                    android:background="@drawable/bg_premium_card_cosmic">
+
+                    <ImageView
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:src="@drawable/ic_premium"
+                        android:contentDescription="@string/premium"
+                        app:tint="@color/m3_cosmic_tertiary" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="14dp"
+                        android:layout_marginEnd="8dp"
                         android:orientation="vertical">
 
                         <TextView
@@ -145,54 +203,212 @@
                             android:textColor="@color/m3_cosmic_shimmer"
                             android:textSize="12sp"
                             android:fontFamily="@font/regular" />
-
                     </LinearLayout>
 
                     <Button
                         android:layout_width="wrap_content"
                         android:layout_height="40dp"
-                        android:paddingHorizontal="16dp"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
                         android:background="@drawable/rounded_button_gold"
+                        android:backgroundTint="@null"
                         android:text="@string/upgrade"
-                        android:textColor="@color/m3_cosmic_on_tertiary"
-                        android:textSize="14sp"
-                        android:fontFamily="@font/medium" />
-
+                        android:textColor="@color/m3_cosmic_primary"
+                        android:textSize="13sp"
+                        android:fontFamily="@font/medium"
+                        android:textAllCaps="false" />
                 </LinearLayout>
-
             </androidx.cardview.widget.CardView>
 
-            <ImageView
-                android:id="@+id/iv_photo"
+            <!-- Fotoğraf alanı: kahve, el ve yüz falında görünür. -->
+            <LinearLayout
+                android:id="@+id/photo_section"
                 android:layout_width="match_parent"
-                android:layout_height="200dp"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
-                android:scaleType="centerCrop"
-                android:src="@drawable/placeholder_photo"
-                android:contentDescription="@string/user_photo"
-                android:background="@drawable/rounded_border"
-                android:padding="2dp" />
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tv_photo_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Fal fotoğrafını ekle"
+                    android:textColor="@color/m3_cosmic_star"
+                    android:textSize="18sp"
+                    android:fontFamily="@font/bold"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_photo_instruction"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Net, aydınlık ve tek bir fotoğraf kullan."
+                    android:textColor="@color/m3_cosmic_shimmer"
+                    android:textSize="13sp"
+                    android:fontFamily="@font/regular" />
+
+                <androidx.cardview.widget.CardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    app:cardCornerRadius="18dp"
+                    app:cardElevation="0dp"
+                    app:cardBackgroundColor="@android:color/transparent">
+
+                    <ImageView
+                        android:id="@+id/iv_photo"
+                        android:layout_width="match_parent"
+                        android:layout_height="220dp"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/placeholder_photo"
+                        android:contentDescription="@string/user_photo"
+                        android:background="@drawable/rounded_border"
+                        android:padding="2dp" />
+                </androidx.cardview.widget.CardView>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:orientation="horizontal"
+                    android:gravity="center"
+                    android:weightSum="2">
+
+                    <Button
+                        android:id="@+id/btn_take_photo"
+                        android:layout_width="0dp"
+                        android:layout_height="52dp"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/rounded_button_primary"
+                        android:backgroundTint="@null"
+                        android:text="Kamerayla Çek"
+                        android:textColor="@color/m3_cosmic_star"
+                        android:textSize="14sp"
+                        android:fontFamily="@font/medium"
+                        android:textAllCaps="false" />
+
+                    <Button
+                        android:id="@+id/btn_choose_photo"
+                        android:layout_width="0dp"
+                        android:layout_height="52dp"
+                        android:layout_weight="1"
+                        android:layout_marginStart="6dp"
+                        android:background="@drawable/rounded_button_gold"
+                        android:backgroundTint="@null"
+                        android:text="Galeriden Seç"
+                        android:textColor="@color/m3_cosmic_primary"
+                        android:textSize="14sp"
+                        android:fontFamily="@font/medium"
+                        android:textAllCaps="false" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tv_photo_hint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="9dp"
+                    android:text="Kamerayla fotoğraf çekebilir veya telefonundan bir fotoğraf seçebilirsin."
+                    android:textColor="@color/m3_cosmic_shimmer"
+                    android:textSize="12sp"
+                    android:fontFamily="@font/regular" />
+            </LinearLayout>
+
+            <!-- Tarot falında fotoğraf yerine kart seçimi gösterilir. -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/tarot_section"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:visibility="gone"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="0dp"
+                app:cardBackgroundColor="@android:color/transparent">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="18dp"
+                    android:background="@drawable/bg_card_cosmic">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Tarot açılımın için 3 kart seç"
+                        android:textColor="@color/m3_cosmic_star"
+                        android:textSize="18sp"
+                        android:fontFamily="@font/bold"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tv_selected_tarot_cards"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="Henüz kart seçilmedi. Üç kart seçmelisin."
+                        android:textColor="@color/m3_cosmic_shimmer"
+                        android:textSize="14sp"
+                        android:fontFamily="@font/regular" />
+
+                    <Button
+                        android:id="@+id/btn_select_tarot_cards"
+                        android:layout_width="match_parent"
+                        android:layout_height="50dp"
+                        android:layout_marginTop="14dp"
+                        android:background="@drawable/rounded_button_gold"
+                        android:backgroundTint="@null"
+                        android:text="Tarot Kartlarını Seç"
+                        android:textColor="@color/m3_cosmic_primary"
+                        android:textSize="14sp"
+                        android:fontFamily="@font/medium"
+                        android:textAllCaps="false" />
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <!-- Kişisel bilgiler -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="26dp"
+                android:text="Kişisel Bilgiler"
+                android:textColor="@color/m3_cosmic_star"
+                android:textSize="18sp"
+                android:fontFamily="@font/bold"
+                android:textStyle="bold" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="4dp"
+                android:text="Yorumunu kişiselleştirmek için bilgilerini doldur."
+                android:textColor="@color/m3_cosmic_shimmer"
+                android:textSize="13sp"
+                android:fontFamily="@font/regular" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
                 android:text="@string/name"
                 android:textColor="@color/m3_cosmic_star"
-                android:textSize="16sp"
+                android:textSize="15sp"
                 android:fontFamily="@font/bold"
                 android:textStyle="bold" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="7dp"
                 android:orientation="horizontal"
-                android:layout_marginTop="8dp"
-                android:gravity="center_vertical">
+                android:gravity="center_vertical"
+                android:background="@drawable/edit_text_background">
 
                 <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_marginStart="12dp"
                     android:src="@drawable/ic_person"
                     android:contentDescription="@string/name"
                     app:tint="@color/m3_cosmic_outline" />
@@ -207,19 +423,19 @@
                     android:hint="@string/enter_name"
                     android:inputType="textPersonName"
                     android:textColor="@color/m3_cosmic_on_surface"
-                    android:textColorHint="@color/m3_cosmic_outline"
+                    android:textColorHint="@color/m3_cosmic_shimmer"
                     android:fontFamily="@font/regular"
                     android:textSize="16sp"
-                    android:padding="12dp"
-                    android:background="@drawable/edit_text_background" />
+                    android:padding="13dp"
+                    android:background="@android:color/transparent" />
 
                 <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_marginEnd="12dp"
                     android:src="@drawable/ic_edit"
                     android:contentDescription="@string/edit"
                     app:tint="@color/m3_cosmic_tertiary" />
-
             </LinearLayout>
 
             <TextView
@@ -228,20 +444,22 @@
                 android:layout_marginTop="16dp"
                 android:text="@string/birth_date"
                 android:textColor="@color/m3_cosmic_star"
-                android:textSize="16sp"
+                android:textSize="15sp"
                 android:fontFamily="@font/bold"
                 android:textStyle="bold" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="7dp"
                 android:orientation="horizontal"
-                android:layout_marginTop="8dp"
-                android:gravity="center_vertical">
+                android:gravity="center_vertical"
+                android:background="@drawable/edit_text_background">
 
                 <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_marginStart="12dp"
                     android:src="@drawable/ic_calendar"
                     android:contentDescription="@string/birth_date"
                     app:tint="@color/m3_cosmic_outline" />
@@ -253,20 +471,19 @@
                     android:layout_weight="1"
                     android:layout_marginStart="8dp"
                     android:layout_marginEnd="8dp"
-                    android:padding="12dp"
+                    android:padding="13dp"
                     android:text="@string/select_birth_date"
                     android:textColor="@color/m3_cosmic_on_surface"
                     android:textSize="16sp"
-                    android:fontFamily="@font/regular"
-                    android:background="@drawable/edit_text_background" />
+                    android:fontFamily="@font/regular" />
 
                 <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_marginEnd="12dp"
                     android:src="@drawable/ic_calendar_select"
                     android:contentDescription="@string/select_date"
                     app:tint="@color/m3_cosmic_tertiary" />
-
             </LinearLayout>
 
             <TextView
@@ -275,20 +492,22 @@
                 android:layout_marginTop="16dp"
                 android:text="@string/relationship_status"
                 android:textColor="@color/m3_cosmic_star"
-                android:textSize="16sp"
+                android:textSize="15sp"
                 android:fontFamily="@font/bold"
                 android:textStyle="bold" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="7dp"
                 android:orientation="horizontal"
-                android:layout_marginTop="8dp"
-                android:gravity="center_vertical">
+                android:gravity="center_vertical"
+                android:background="@drawable/edit_text_background">
 
                 <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_marginStart="12dp"
                     android:src="@drawable/ic_relationship"
                     android:contentDescription="@string/relationship_status"
                     app:tint="@color/m3_cosmic_outline" />
@@ -301,15 +520,16 @@
                     android:layout_marginStart="8dp"
                     android:layout_marginEnd="8dp"
                     android:padding="12dp"
-                    android:background="@drawable/spinner_background" />
+                    android:background="@android:color/transparent"
+                    android:popupBackground="@color/m3_cosmic_surface" />
 
                 <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_marginEnd="12dp"
                     android:src="@drawable/ic_dropdown"
                     android:contentDescription="@string/select"
                     app:tint="@color/m3_cosmic_outline" />
-
             </LinearLayout>
 
             <TextView
@@ -318,20 +538,22 @@
                 android:layout_marginTop="16dp"
                 android:text="@string/job_status"
                 android:textColor="@color/m3_cosmic_star"
-                android:textSize="16sp"
+                android:textSize="15sp"
                 android:fontFamily="@font/bold"
                 android:textStyle="bold" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="7dp"
                 android:orientation="horizontal"
-                android:layout_marginTop="8dp"
-                android:gravity="center_vertical">
+                android:gravity="center_vertical"
+                android:background="@drawable/edit_text_background">
 
                 <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_marginStart="12dp"
                     android:src="@drawable/ic_work"
                     android:contentDescription="@string/job_status"
                     app:tint="@color/m3_cosmic_outline" />
@@ -344,32 +566,33 @@
                     android:layout_marginStart="8dp"
                     android:layout_marginEnd="8dp"
                     android:padding="12dp"
-                    android:background="@drawable/spinner_background" />
+                    android:background="@android:color/transparent"
+                    android:popupBackground="@color/m3_cosmic_surface" />
 
                 <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_marginEnd="12dp"
                     android:src="@drawable/ic_dropdown"
                     android:contentDescription="@string/select"
                     app:tint="@color/m3_cosmic_outline" />
-
             </LinearLayout>
 
             <Button
                 android:id="@+id/btn_send"
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginTop="32dp"
+                android:layout_height="58dp"
+                android:layout_marginTop="28dp"
                 android:layout_marginBottom="16dp"
                 android:background="@drawable/rounded_button_primary"
+                android:backgroundTint="@null"
                 android:text="@string/send"
-                android:textColor="@color/m3_cosmic_on_tertiary"
-                android:fontFamily="@font/medium"
-                android:textSize="16sp"
-                android:elevation="4dp" />
+                android:textColor="@color/white"
+                android:fontFamily="@font/bold"
+                android:textSize="17sp"
+                android:elevation="3dp"
+                android:textAllCaps="false" />
 
         </LinearLayout>
-
     </androidx.core.widget.NestedScrollView>
-
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

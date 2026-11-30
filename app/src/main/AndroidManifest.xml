@@ -11,13 +11,6 @@
 
     <!-- Camera permission for photo capture -->
     <uses-permission android:name="android.permission.CAMERA" />
-
-    <!-- Storage permissions -->
-
-
-    <!-- For Android 13+ (API 33+) -->
-    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
-
     <!-- Notification permission for Android 13+ -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
@@ -33,7 +26,7 @@
     <!-- Camera feature requirement -->
     <uses-feature
         android:name="android.hardware.camera"
-        android:required="true" />
+        android:required="false" />
 
     <uses-feature
         android:name="android.hardware.camera.autofocus"
@@ -87,6 +80,7 @@
             android:name="com.falapp.falciabla.FortuneTellerListActivity"
             android:exported="false"
             android:screenOrientation="portrait"
+            android:theme="@style/AppTheme.NoActionBar"
             android:parentActivityName="com.falapp.falciabla.MainActivity" />
 
         <!-- Reading Detail Activity -->
@@ -94,7 +88,8 @@
             android:name="com.falapp.falciabla.ReadingDetailActivity"
             android:exported="false"
             android:screenOrientation="portrait"
-            android:parentActivityName="com.falapp.falciabla.FortuneTellerListActivity" />
+            android:parentActivityName="com.falapp.falciabla.FortuneTellerListActivity"
+            android:theme="@style/AppTheme.NoActionBar"/>
 
         <!-- Reading Result Activity -->
         <activity
@@ -107,8 +102,7 @@
         <activity
             android:name="com.falapp.falciabla.MyReadingsActivity"
             android:exported="false"
-            android:screenOrientation="portrait"
-            android:parentActivityName="com.falapp.falciabla.MainActivity" />
+            android:theme="@style/AppTheme.NoActionBar" />
 
         <!-- Horoscope Activity -->
         <activity

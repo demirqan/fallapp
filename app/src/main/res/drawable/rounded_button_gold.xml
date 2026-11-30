@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="#40000000">
-    <item>
-        <shape android:shape="rectangle">
-            <corners android:radius="18dp" />
-            <solid android:color="@color/m3_cosmic_tertiary" />
-        </shape>
-    </item>
-</ripple>
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient
+        android:type="linear"
+        android:angle="0"
+        android:startColor="#FFE28A"
+        android:endColor="#E5B53D" />
+    <corners android:radius="30dp" />
+    <stroke
+        android:width="1dp"
+        android:color="#FFF0BD" />
+</shape>

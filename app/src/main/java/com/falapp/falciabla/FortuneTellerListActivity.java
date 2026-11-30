@@ -17,7 +17,8 @@ import com.google.android.material.appbar.MaterialToolbar;
 
 import java.util.List;
 
-public class FortuneTellerListActivity extends AppCompatActivity implements FortuneTellerAdapter.FortuneTellerClickListener {
+public class FortuneTellerListActivity extends AppCompatActivity
+        implements FortuneTellerAdapter.FortuneTellerClickListener {
 
     private String readingType;
     private RecyclerView recyclerView;
@@ -30,33 +31,31 @@ public class FortuneTellerListActivity extends AppCompatActivity implements Fort
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_fortune_teller_list);
 
-        // Initialize database helper
         dbHelper = new DatabaseHelper(this);
-
-        // Get current user
         currentUser = dbHelper.getUser();
-
-        // Get reading type from intent
         readingType = getIntent().getStringExtra("reading_type");
+
+        if (currentUser == null) {
+            Toast.makeText(this, "Kullanıcı bilgisi bulunamadı.", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
         if (readingType == null) {
             Toast.makeText(this, "Fal türü belirlenmedi!", Toast.LENGTH_SHORT).show();
             finish();
             return;
         }
 
-        // Set up toolbar
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
-      //  //setSupportActionBar(toolbar);
-        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-        getSupportActionBar().setTitle(getReadingTypeTitle(readingType));
+        setSupportActionBar(toolbar);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+            getSupportActionBar().setTitle(getReadingTypeTitle(readingType));
+        }
+        toolbar.setNavigationOnClickListener(v -> finish());
 
-        toolbar.setNavigationOnClickListener(v -> onBackPressed());
-
-        // Set up recycler view
         recyclerView = findViewById(R.id.recycler_fortune_tellers);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
-
-        // Load fortune tellers
         loadFortuneTellers();
     }
 
@@ -68,40 +67,35 @@ public class FortuneTellerListActivity extends AppCompatActivity implements Fort
 
     private String getReadingTypeTitle(String type) {
         switch (type) {
-            case "coffee":
-                return "Kahve Falı";
-            case "tarot":
-                return "Tarot Falı";
-            case "palm":
-                return "El Falı";
-            case "face":
-                return "Yüz Falı";
-            default:
-                return "Fal";
+            case "coffee": return "Kahve Falı";
+            case "tarot": return "Tarot Falı";
+            case "palm": return "El Falı";
+            case "face": return "Yüz Falı";
+            default: return "Fal";
         }
     }
 
     @Override
     public void onFortuneTellerClicked(FortuneTeller fortuneTeller) {
-        boolean isPremium = getSharedPreferences("app_prefs", MODE_PRIVATE).getBoolean("is_premium", false);
+        boolean isPremium = getSharedPreferences("app_prefs", MODE_PRIVATE)
+                .getBoolean("is_premium", currentUser.isPremium());
 
-        if (isPremium) {
-            // Günlük hak kontrolü
-            if (!FalLimitManager.canUsePremiumFal(this)) {
-                Toast.makeText(this, "Bugünlük tüm fal hakkınızı kullandınız. Yarın tekrar deneyin.", Toast.LENGTH_LONG).show();
-                return;
-            } else {
-                FalLimitManager.increasePremiumFalCount(this);
-            }
+        // This is only a pre-check. The authoritative local transaction is made
+        // when the user actually submits the reading in ReadingDetailActivity.
+        if (isPremium && !FalLimitManager.canUsePremiumFal(this)) {
+            Toast.makeText(this,
+                    "Bugünlük 10 Premium fal hakkınızı kullandınız. Yarın tekrar deneyin.",
+                    Toast.LENGTH_LONG).show();
+            return;
         }
 
         if (!isPremium && currentUser.getCoins() < fortuneTeller.getPrice()) {
-            Toast.makeText(this, "Yeterli altınınız yok. Lütfen altın satın alın.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Yeterli altınınız yok. Lütfen altın satın alın.",
+                    Toast.LENGTH_SHORT).show();
             startActivity(new Intent(this, CoinPurchaseActivity.class));
             return;
         }
 
-        // Fal detayına geç
         Intent intent = new Intent(this, ReadingDetailActivity.class);
         intent.putExtra("reading_type", readingType);
         intent.putExtra("fortune_teller_id", fortuneTeller.getId());

@@ -39,6 +39,9 @@ import com.falapp.falciabla.utils.FalLimitManager;
 import com.falapp.falciabla.utils.ImageHelper;
 import com.falapp.falciabla.utils.NotificationHelper;
 import com.google.android.material.appbar.MaterialToolbar;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.PickVisualMediaRequest;
+import androidx.activity.result.contract.ActivityResultContracts;
 
 import org.json.JSONArray;
 
@@ -59,6 +62,8 @@ public class ReadingDetailActivity extends AppCompatActivity {
     private static final int REQUEST_IMAGE_CAPTURE = 101;
     private static final int REQUEST_IMAGE_PICK = 102;
     private static final int PREMIUM_DAILY_LIMIT = 10;
+
+    private ActivityResultLauncher<PickVisualMediaRequest> photoPickerLauncher;
 
     private static final String[] TAROT_DECK = {
             "Deli (The Fool)", "Büyücü (The Magician)",
@@ -113,6 +118,14 @@ public class ReadingDetailActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        photoPickerLauncher = registerForActivityResult(
+                new ActivityResultContracts.PickVisualMedia(),
+                uri -> {
+                    if (uri != null) {
+                        processGalleryUri(uri);
+                    }
+                }
+        );
         setContentView(R.layout.activity_reading_detail);
 
         readingType = getIntent().getStringExtra("reading_type");
@@ -421,16 +434,13 @@ public class ReadingDetailActivity extends AppCompatActivity {
     }
 
     private void openGalleryPicker() {
-        // ACTION_GET_CONTENT opens the system photo picker where supported; otherwise it opens a document picker.
-        Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
-        intent.setType("image/*");
-        intent.addCategory(Intent.CATEGORY_OPENABLE);
-        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        try {
-            startActivityForResult(Intent.createChooser(intent, "Fal fotoğrafını seç"), REQUEST_IMAGE_PICK);
-        } catch (Exception e) {
-            Toast.makeText(this, "Galeri açılamadı.", Toast.LENGTH_SHORT).show();
-        }
+        photoPickerLauncher.launch(
+                new PickVisualMediaRequest.Builder()
+                        .setMediaType(
+                                ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE
+                        )
+                        .build()
+        );
     }
 
     @Override

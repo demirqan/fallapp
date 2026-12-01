@@ -12,7 +12,7 @@
         android:layout_height="?attr/actionBarSize"
         android:background="@color/m3_cosmic_surface"
         android:theme="@style/AppTheme.AppBarOverlay"
-        app:title="Ücretsiz Altın Kazan"
+        app:title="Ücretsiz Altın"
         app:titleTextColor="@color/m3_cosmic_on_surface" />
 
     <androidx.core.widget.NestedScrollView
@@ -24,84 +24,100 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:padding="18dp">
 
-            <!-- Current Coins Display -->
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="6dp"
+                android:layout_marginBottom="26dp"
                 app:cardBackgroundColor="@android:color/transparent"
-                android:layout_marginBottom="24dp">
+                app:cardCornerRadius="18dp"
+                app:cardElevation="6dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_card_cosmic_highlight"
+                    android:gravity="center"
                     android:orientation="horizontal"
-                    android:padding="20dp"
-                    android:gravity="center">
+                    android:padding="20dp">
 
                     <ImageView
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:layout_marginEnd="14dp"
                         android:background="@drawable/bg_coin_icon"
+                        android:contentDescription="@string/coins"
                         android:padding="10dp"
                         android:src="@drawable/ic_coin"
-                        android:tint="@color/m3_cosmic_on_tertiary"
-                        android:layout_marginEnd="16dp" />
+                        android:tint="@color/m3_cosmic_on_tertiary" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Mevcut Altın: "
-                        android:textAppearance="@style/TextAppearance.MaterialComponents.Headline6"
+                        android:fontFamily="@font/medium"
+                        android:text="Mevcut Altın:"
                         android:textColor="@color/m3_cosmic_on_surface"
-                        android:fontFamily="@font/medium" />
+                        android:textSize="18sp" />
 
                     <TextView
                         android:id="@+id/tv_coins"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:fontFamily="@font/bold"
                         android:text="0"
-                        android:textAppearance="@style/TextAppearance.MaterialComponents.Headline5"
                         android:textColor="@color/m3_cosmic_star"
-                        android:fontFamily="@font/bold" />
-
+                        android:textSize="25sp" />
                 </LinearLayout>
-
             </androidx.cardview.widget.CardView>
 
-            <!-- Watch Ad -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:fontFamily="@font/bold"
+                android:text="Ücretsiz Altın Seçenekleri"
+                android:textColor="@color/m3_cosmic_on_background"
+                android:textSize="21sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="18dp"
+                android:fontFamily="@font/regular"
+                android:text="Reklam izleyerek veya günlük bonusunu alarak altın kazanabilirsin."
+                android:textColor="@color/m3_cosmic_on_surface"
+                android:textSize="14sp" />
+
             <androidx.cardview.widget.CardView
                 android:id="@+id/card_watch_ad"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="4dp"
-                app:cardBackgroundColor="@android:color/transparent"
                 android:layout_marginBottom="16dp"
                 android:clickable="true"
-                android:focusable="true">
+                android:focusable="true"
+                app:cardBackgroundColor="@android:color/transparent"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="4dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_card_cosmic"
-                    android:foreground="?attr/selectableItemBackground"
+                    android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:padding="16dp"
-                    android:gravity="center_vertical">
+                    android:padding="18dp">
 
                     <ImageView
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
+                        android:layout_width="50dp"
+                        android:layout_height="50dp"
+                        android:layout_marginEnd="14dp"
                         android:background="@drawable/bg_coin_icon"
+                        android:contentDescription="Video reklam"
                         android:padding="12dp"
                         android:src="@drawable/ic_video_ad"
-                        android:tint="@color/m3_cosmic_on_tertiary"
-                        android:layout_marginEnd="16dp" />
+                        android:tint="@color/m3_cosmic_on_tertiary" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -112,154 +128,70 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:fontFamily="@font/bold"
                             android:text="Reklam İzle"
-                            android:textAppearance="@style/TextAppearance.MaterialComponents.Headline6"
                             android:textColor="@color/m3_cosmic_on_surface"
-                            android:fontFamily="@font/bold" />
+                            android:textSize="17sp" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Video reklam izleyerek 5 altın kazan"
-                            android:textAppearance="@style/TextAppearance.MaterialComponents.Body2"
+                            android:layout_marginTop="4dp"
+                            android:fontFamily="@font/regular"
+                            android:text="Bir video reklam izle, 5 altın kazan."
                             android:textColor="@color/m3_cosmic_on_surface"
-                            android:alpha="0.8"
-                            android:fontFamily="@font/regular" />
-
+                            android:textSize="13sp" />
                     </LinearLayout>
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:fontFamily="@font/bold"
                         android:text="+5"
-                        android:textAppearance="@style/TextAppearance.MaterialComponents.Headline5"
                         android:textColor="@color/m3_cosmic_tertiary"
-                        android:fontFamily="@font/bold" />
-
+                        android:textSize="20sp" />
                 </LinearLayout>
-
             </androidx.cardview.widget.CardView>
 
             <Button
                 android:id="@+id/btn_watch_ad"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Reklam İzle"
+                android:layout_marginBottom="22dp"
                 android:background="@drawable/btn_cosmic_outline"
-                android:textColor="@color/m3_cosmic_tertiary"
                 android:fontFamily="@font/medium"
+                android:text="Reklam İzle ve 5 Altın Kazan"
                 android:textAllCaps="false"
-                android:layout_marginBottom="24dp"
-                android:visibility="gone" />
+                android:textColor="@color/m3_cosmic_tertiary" />
 
-            <!-- Share App -->
-            <androidx.cardview.widget.CardView
-                android:id="@+id/card_share_app"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="4dp"
-                app:cardBackgroundColor="@android:color/transparent"
-                android:layout_marginBottom="16dp"
-                android:clickable="true"
-                android:focusable="true">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/bg_card_cosmic"
-                    android:foreground="?attr/selectableItemBackground"
-                    android:orientation="horizontal"
-                    android:padding="16dp"
-                    android:gravity="center_vertical">
-
-                    <ImageView
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:background="@drawable/bg_coin_icon"
-                        android:padding="12dp"
-                        android:src="@drawable/ic_share"
-                        android:tint="@color/m3_cosmic_on_tertiary"
-                        android:layout_marginEnd="16dp" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Uygulamayı Paylaş"
-                            android:textAppearance="@style/TextAppearance.MaterialComponents.Headline6"
-                            android:textColor="@color/m3_cosmic_on_surface"
-                            android:fontFamily="@font/bold" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Uygulamayı sosyal medyada paylaş"
-                            android:textAppearance="@style/TextAppearance.MaterialComponents.Body2"
-                            android:textColor="@color/m3_cosmic_on_surface"
-                            android:alpha="0.8"
-                            android:fontFamily="@font/regular" />
-
-                    </LinearLayout>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="+10"
-                        android:textAppearance="@style/TextAppearance.MaterialComponents.Headline5"
-                        android:textColor="@color/m3_cosmic_tertiary"
-                        android:fontFamily="@font/bold" />
-
-                </LinearLayout>
-
-            </androidx.cardview.widget.CardView>
-
-            <Button
-                android:id="@+id/btn_share_app"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Uygulamayı Paylaş"
-                android:background="@drawable/btn_cosmic_outline"
-                android:textColor="@color/m3_cosmic_tertiary"
-                android:fontFamily="@font/medium"
-                android:textAllCaps="false"
-                android:layout_marginBottom="24dp"
-                android:visibility="gone" />
-
-            <!-- Daily Bonus -->
             <androidx.cardview.widget.CardView
                 android:id="@+id/card_daily_bonus"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="4dp"
-                app:cardBackgroundColor="@android:color/transparent"
-                android:layout_marginBottom="16dp"
+                android:layout_marginBottom="12dp"
                 android:clickable="true"
-                android:focusable="true">
+                android:focusable="true"
+                app:cardBackgroundColor="@android:color/transparent"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="4dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_card_cosmic"
-                    android:foreground="?attr/selectableItemBackground"
+                    android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:padding="16dp"
-                    android:gravity="center_vertical">
+                    android:padding="18dp">
 
                     <ImageView
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
+                        android:layout_width="50dp"
+                        android:layout_height="50dp"
+                        android:layout_marginEnd="14dp"
                         android:background="@drawable/bg_coin_icon"
+                        android:contentDescription="Günlük bonus"
                         android:padding="12dp"
                         android:src="@drawable/ic_gift"
-                        android:tint="@color/m3_cosmic_on_tertiary"
-                        android:layout_marginEnd="16dp" />
+                        android:tint="@color/m3_cosmic_on_tertiary" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -270,131 +202,43 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:fontFamily="@font/bold"
                             android:text="Günlük Bonus"
-                            android:textAppearance="@style/TextAppearance.MaterialComponents.Headline6"
                             android:textColor="@color/m3_cosmic_on_surface"
-                            android:fontFamily="@font/bold" />
+                            android:textSize="17sp" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Her gün giriş yaparak bonus al"
-                            android:textAppearance="@style/TextAppearance.MaterialComponents.Body2"
+                            android:layout_marginTop="4dp"
+                            android:fontFamily="@font/regular"
+                            android:text="Her 24 saatte bir bonusunu al."
                             android:textColor="@color/m3_cosmic_on_surface"
-                            android:alpha="0.8"
-                            android:fontFamily="@font/regular" />
-
+                            android:textSize="13sp" />
                     </LinearLayout>
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="+15"
-                        android:textAppearance="@style/TextAppearance.MaterialComponents.Headline5"
+                        android:fontFamily="@font/bold"
+                        android:text="+5"
                         android:textColor="@color/m3_cosmic_tertiary"
-                        android:fontFamily="@font/bold" />
-
+                        android:textSize="20sp" />
                 </LinearLayout>
-
             </androidx.cardview.widget.CardView>
 
             <Button
                 android:id="@+id/btn_daily_bonus"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Günlük Bonus Al"
+                android:layout_marginBottom="20dp"
                 android:background="@drawable/btn_cosmic_outline"
-                android:textColor="@color/m3_cosmic_tertiary"
                 android:fontFamily="@font/medium"
+                android:text="Günlük 5 Altın Al"
                 android:textAllCaps="false"
-                android:layout_marginBottom="24dp"
-                android:visibility="gone" />
-
-            <!-- Complete Task -->
-            <androidx.cardview.widget.CardView
-                android:id="@+id/card_complete_task"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:cardCornerRadius="16dp"
-                android:visibility="gone"
-                app:cardElevation="4dp"
-                app:cardBackgroundColor="@android:color/transparent"
-                android:layout_marginBottom="16dp"
-                android:clickable="true"
-                android:focusable="true">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/bg_card_cosmic"
-                    android:foreground="?attr/selectableItemBackground"
-                    android:orientation="horizontal"
-                    android:padding="16dp"
-                    android:gravity="center_vertical">
-
-                    <ImageView
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:background="@drawable/bg_coin_icon"
-                        android:padding="12dp"
-                        android:src="@drawable/ic_task"
-
-                        android:tint="@color/m3_cosmic_on_tertiary"
-                        android:layout_marginEnd="16dp" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Görev Tamamla"
-                            android:textAppearance="@style/TextAppearance.MaterialComponents.Headline6"
-                            android:textColor="@color/m3_cosmic_on_surface"
-                            android:visibility="gone"
-                            android:fontFamily="@font/bold" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Görevleri tamamlayarak altın kazan"
-                            android:textAppearance="@style/TextAppearance.MaterialComponents.Body2"
-                            android:textColor="@color/m3_cosmic_on_surface"
-                            android:alpha="0.8"
-                            android:visibility="gone"
-                            android:fontFamily="@font/regular" />
-
-                    </LinearLayout>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="+20"
-                        android:textAppearance="@style/TextAppearance.MaterialComponents.Headline5"
-                        android:textColor="@color/m3_cosmic_tertiary"
-                        android:fontFamily="@font/bold" />
-
-                </LinearLayout>
-
-            </androidx.cardview.widget.CardView>
-
-            <Button
-                android:id="@+id/btn_complete_task"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Görev Tamamla"
-                android:background="@drawable/btn_cosmic_outline"
-                android:textColor="@color/m3_cosmic_tertiary"
-                android:fontFamily="@font/medium"
-                android:textAllCaps="false"
-                android:layout_marginBottom="16dp"
-                android:visibility="gone" />
+                android:textColor="@color/m3_cosmic_tertiary" />
 
         </LinearLayout>
-
     </androidx.core.widget.NestedScrollView>
 
     <include layout="@layout/bottom_navigation" />

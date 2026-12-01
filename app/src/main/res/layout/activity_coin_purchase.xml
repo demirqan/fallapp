@@ -17,6 +17,8 @@
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
             android:background="@color/m3_cosmic_surface"
+            app:title="Altın Satın Al"
+            app:titleTextColor="@color/m3_cosmic_on_surface"
             app:popupTheme="@style/AppTheme.PopupOverlay" />
 
     </com.google.android.material.appbar.AppBarLayout>
@@ -29,36 +31,37 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:padding="18dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:gravity="center_vertical">
+                android:paddingVertical="8dp">
 
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:fontFamily="@font/medium"
                     android:text="@string/your_balance"
                     android:textColor="@color/m3_cosmic_on_background"
-                    android:textSize="18sp"
-                    android:fontFamily="@font/medium" />
+                    android:textSize="18sp" />
 
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical">
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
                     <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:src="@drawable/ic_coin"
+                        android:layout_width="26dp"
+                        android:layout_height="26dp"
                         android:contentDescription="@string/coins"
+                        android:src="@drawable/ic_coin"
                         android:tint="@color/m3_cosmic_on_tertiary" />
 
                     <TextView
@@ -66,298 +69,251 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
-                        android:text="20"
-                        android:textColor="@color/m3_cosmic_tertiary"
-                        android:textSize="20sp"
                         android:fontFamily="@font/bold"
+                        android:text="0"
+                        android:textColor="@color/m3_cosmic_tertiary"
+                        android:textSize="22sp"
                         android:textStyle="bold" />
-
                 </LinearLayout>
-
             </LinearLayout>
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="@string/coin_packs"
-                android:textColor="@color/m3_cosmic_on_background"
-                android:textSize="20sp"
+                android:layout_marginTop="26dp"
                 android:fontFamily="@font/bold"
+                android:text="Altın Paketleri"
+                android:textColor="@color/m3_cosmic_on_background"
+                android:textSize="22sp"
                 android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:fontFamily="@font/regular"
+                android:text="Fal deneyimlerinde kullanmak için sana uygun paketi seç."
+                android:textColor="@color/m3_cosmic_on_surface"
+                android:textSize="14sp" />
 
             <androidx.cardview.widget.CardView
                 android:id="@+id/card_small_pack"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="4dp"
-                app:cardBackgroundColor="@android:color/transparent">
+                android:layout_marginTop="20dp"
+                android:clickable="true"
+                android:focusable="true"
+                app:cardBackgroundColor="@android:color/transparent"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="4dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_card_cosmic"
+                    android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:padding="16dp"
-                    android:gravity="center_vertical">
+                    android:padding="18dp">
 
                     <ImageView
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
                         android:background="@drawable/bg_coin_icon"
+                        android:contentDescription="@string/coin_pack_small"
                         android:padding="12dp"
                         android:src="@drawable/ic_coin_pack_small"
-                        android:contentDescription="@string/coin_pack_small"
                         android:tint="@color/m3_cosmic_on_tertiary" />
 
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
                         android:layout_marginStart="16dp"
+                        android:layout_weight="1"
                         android:orientation="vertical">
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:fontFamily="@font/bold"
                             android:text="@string/small_pack"
                             android:textColor="@color/m3_cosmic_on_surface"
-                            android:textSize="16sp"
-                            android:fontFamily="@font/bold"
+                            android:textSize="17sp"
                             android:textStyle="bold" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
+                            android:layout_marginTop="5dp"
+                            android:fontFamily="@font/regular"
                             android:text="@string/coins_50"
                             android:textColor="@color/m3_cosmic_tertiary"
-                            android:textSize="14sp"
-                            android:fontFamily="@font/regular" />
-
+                            android:textSize="14sp" />
                     </LinearLayout>
 
                     <TextView
                         android:id="@+id/tv_small_pack_price"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="5.99 TL"
-                        android:textColor="@color/m3_cosmic_on_surface"
-                        android:textSize="18sp"
                         android:fontFamily="@font/bold"
+                        android:text="₺11,99"
+                        android:textColor="@color/m3_cosmic_on_surface"
+                        android:textSize="19sp"
                         android:textStyle="bold" />
-
                 </LinearLayout>
-
             </androidx.cardview.widget.CardView>
 
             <androidx.cardview.widget.CardView
                 android:id="@+id/card_medium_pack"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="4dp"
-                app:cardBackgroundColor="@android:color/transparent">
+                android:layout_marginTop="14dp"
+                android:clickable="true"
+                android:focusable="true"
+                app:cardBackgroundColor="@android:color/transparent"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="4dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_card_cosmic"
+                    android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:padding="16dp"
-                    android:gravity="center_vertical">
+                    android:padding="18dp">
 
                     <ImageView
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
                         android:background="@drawable/bg_coin_icon"
+                        android:contentDescription="@string/coin_pack_medium"
                         android:padding="12dp"
                         android:src="@drawable/ic_coin_pack_medium"
-                        android:contentDescription="@string/coin_pack_medium"
                         android:tint="@color/m3_cosmic_on_tertiary" />
 
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
                         android:layout_marginStart="16dp"
+                        android:layout_weight="1"
                         android:orientation="vertical">
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:fontFamily="@font/bold"
                             android:text="@string/medium_pack"
                             android:textColor="@color/m3_cosmic_on_surface"
-                            android:textSize="16sp"
-                            android:fontFamily="@font/bold"
+                            android:textSize="17sp"
                             android:textStyle="bold" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
+                            android:layout_marginTop="5dp"
+                            android:fontFamily="@font/regular"
                             android:text="@string/coins_120"
                             android:textColor="@color/m3_cosmic_tertiary"
-                            android:textSize="14sp"
-                            android:fontFamily="@font/regular" />
-
+                            android:textSize="14sp" />
                     </LinearLayout>
 
                     <TextView
                         android:id="@+id/tv_medium_pack_price"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="9.99 TL"
-                        android:textColor="@color/m3_cosmic_on_surface"
-                        android:textSize="18sp"
                         android:fontFamily="@font/bold"
+                        android:text="₺22,99"
+                        android:textColor="@color/m3_cosmic_on_surface"
+                        android:textSize="19sp"
                         android:textStyle="bold" />
-
                 </LinearLayout>
-
             </androidx.cardview.widget.CardView>
 
             <androidx.cardview.widget.CardView
                 android:id="@+id/card_large_pack"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="6dp"
-                app:cardBackgroundColor="@android:color/transparent">
+                android:layout_marginTop="14dp"
+                android:clickable="true"
+                android:focusable="true"
+                app:cardBackgroundColor="@android:color/transparent"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="6dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_card_cosmic_highlight"
+                    android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:padding="16dp"
-                    android:gravity="center_vertical">
+                    android:padding="18dp">
 
                     <ImageView
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
                         android:background="@drawable/bg_coin_icon"
+                        android:contentDescription="@string/coin_pack_large"
                         android:padding="12dp"
                         android:src="@drawable/ic_coin_pack_large"
-                        android:contentDescription="@string/coin_pack_large"
                         android:tint="@color/m3_cosmic_on_tertiary" />
 
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
                         android:layout_marginStart="16dp"
+                        android:layout_weight="1"
                         android:orientation="vertical">
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:fontFamily="@font/bold"
                             android:text="@string/large_pack"
                             android:textColor="@color/m3_cosmic_on_surface"
-                            android:textSize="16sp"
-                            android:fontFamily="@font/bold"
+                            android:textSize="17sp"
                             android:textStyle="bold" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
+                            android:layout_marginTop="5dp"
+                            android:fontFamily="@font/regular"
                             android:text="@string/coins_300"
                             android:textColor="@color/m3_cosmic_tertiary"
-                            android:textSize="14sp"
-                            android:fontFamily="@font/regular" />
+                            android:textSize="14sp" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
+                            android:layout_marginTop="5dp"
+                            android:fontFamily="@font/medium"
                             android:text="@string/best_value"
                             android:textColor="@color/m3_cosmic_star"
-                            android:textSize="12sp"
-                            android:fontFamily="@font/medium" />
-
+                            android:textSize="12sp" />
                     </LinearLayout>
 
                     <TextView
                         android:id="@+id/tv_large_pack_price"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="19.99 TL"
-                        android:textColor="@color/m3_cosmic_star"
-                        android:textSize="18sp"
                         android:fontFamily="@font/bold"
+                        android:text="₺47,99"
+                        android:textColor="@color/m3_cosmic_star"
+                        android:textSize="19sp"
                         android:textStyle="bold" />
-
                 </LinearLayout>
-
             </androidx.cardview.widget.CardView>
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="32dp"
-                android:text="@string/free_coins"
-                android:textColor="@color/m3_cosmic_on_background"
-                android:textSize="20sp"
-                android:fontFamily="@font/bold"
-                android:textStyle="bold" />
-
-            <androidx.cardview.widget.CardView
-                android:id="@+id/card_free_coins"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="4dp"
-                app:cardBackgroundColor="@android:color/transparent">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/bg_card_cosmic"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/free_coins_options"
-                        android:textColor="@color/m3_cosmic_on_surface"
-                        android:textSize="16sp"
-                        android:fontFamily="@font/regular" />
-
-                    <Button
-                        android:id="@+id/btn_watch_ad"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:background="@drawable/btn_cosmic_outline"
-                        android:text="@string/watch_ad_for_coins"
-                        android:textColor="@color/m3_cosmic_tertiary"
-                        android:fontFamily="@font/medium"
-                        android:visibility="gone" />
-
-                    <Button
-                        android:id="@+id/btn_complete_task"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:background="@drawable/btn_cosmic_outline"
-                        android:text="@string/complete_task_for_coins"
-                        android:textColor="@color/m3_cosmic_tertiary"
-                        android:fontFamily="@font/medium"
-                        android:visibility="gone" />
-
-                </LinearLayout>
-
-            </androidx.cardview.widget.CardView>
+                android:layout_marginTop="24dp"
+                android:gravity="center"
+                android:fontFamily="@font/regular"
+                android:text="Satın aldığın altınlar hesabına otomatik olarak eklenir."
+                android:textColor="@color/m3_cosmic_on_surface"
+                android:textSize="13sp" />
 
         </LinearLayout>
-
     </androidx.core.widget.NestedScrollView>
 
     <com.google.android.material.bottomnavigation.BottomNavigationView

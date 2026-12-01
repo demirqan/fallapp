@@ -56,7 +56,16 @@ public class MyReadingsActivity extends AppCompatActivity implements ReadingsAda
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
-        if (getSupportActionBar() != null) getSupportActionBar().setTitle("Fallarım");
+
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setTitle("Fallarım");
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
+
+// Geri butonu
+        toolbar.setNavigationOnClickListener(v ->
+                getOnBackPressedDispatcher().onBackPressed()
+        );
 
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         swipeRefreshLayout.setOnRefreshListener(this::refreshReadings);

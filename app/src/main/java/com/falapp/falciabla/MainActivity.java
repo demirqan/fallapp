@@ -72,26 +72,12 @@ public class MainActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
 
-        currentUser = dbHelper.getUser(); // Veritabanından güncel kullanıcıyı al
+        currentUser = dbHelper.getUser();
 
-        syncPremiumStatus();  // SharedPreferences’ı güncelle
-
-
-
-
-        updateUI(); // UI’ı premium durumuna göre yenile
+        updateUI();
     }
 
-    private void syncPremiumStatus() {
-        if (currentUser == null) return;
 
-        boolean isPremiumDb = currentUser.isPremium();
-
-        SharedPreferences prefs = getSharedPreferences("app_prefs", MODE_PRIVATE);
-        SharedPreferences.Editor editor = prefs.edit();
-        editor.putBoolean("is_premium", isPremiumDb);
-        editor.apply();
-    }
 
     private void checkFirstRun() {
         SharedPreferences settings = getSharedPreferences(PREFS_NAME, 0);
@@ -101,6 +87,8 @@ public class MainActivity extends AppCompatActivity {
             // First time running the app
             // Create new user with default 20 coins
             currentUser = new User("User", 3000);
+            currentUser.setPremium(false);
+            dbHelper.addUser(currentUser); currentUser = new User("User", 3000);
             dbHelper.addUser(currentUser);
 
             // Save that app has been run before

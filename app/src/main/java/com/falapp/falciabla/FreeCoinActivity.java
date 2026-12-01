@@ -130,7 +130,7 @@ public class FreeCoinActivity extends AppCompatActivity {
         AdRequest adRequest = new AdRequest.Builder().build();
         RewardedAd.load(
                 this,
-                "ca-app-pub-5042635078560836/8569397728",
+                "ca-app-pub-5042635078560836/2891950663",
                 adRequest,
                 new RewardedAdLoadCallback() {
                     @Override

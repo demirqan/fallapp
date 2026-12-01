@@ -56,6 +56,8 @@
         private static final String PREFS_NAME = "app_prefs";
         private static final String PREMIUM_BONUS_GIVEN = "premium_bonus_given";
 
+        private int purchaseQueryGeneration = 0;
+
 
         private BillingCallback billingCallback;
         private Map<String, ProductDetails> productDetailsMap;
@@ -64,6 +66,8 @@
             void onBillingSetupFinished(boolean isSuccess);
             void onPurchaseSuccess(String productId, int coins, boolean isPremium);
             void onPurchaseFailed(int errorCode, String errorMessage);
+
+            default void onPremiumStatusUpdated(boolean isPremium) {}
         }
 
         public BillingManager(Context context, Activity activity, DatabaseHelper dbHelper, User currentUser, BillingCallback callback) {
@@ -192,108 +196,175 @@
          * Tamamlanmamış satın alımları sorgula
          */
 
+
         public void queryPurchases() {
-            // 1. Abonelikleri kontrol et
+
+            if (billingClient == null || !billingClient.isReady()) {
+                Log.w(TAG, "BillingClient henüz hazır değil.");
+                return;
+            }
+
+            final int queryId = ++purchaseQueryGeneration;
+
+            final boolean[] subsDone = {false};
+            final boolean[] inappDone = {false};
+
+            final boolean[] subsPremium = {false};
+            final boolean[] lifetimePremium = {false};
+
+            Runnable finishQuery = () -> {
+
+                if (queryId != purchaseQueryGeneration) return;
+
+                if (subsDone[0] && inappDone[0]) {
+
+                    boolean finalPremium =
+                            subsPremium[0] || lifetimePremium[0];
+
+                    savePremiumStatus(finalPremium);
+
+                    Log.d(TAG, "Nihai Premium durumu: " + finalPremium);
+                }
+            };
+
+            // ABONELİKLER
             billingClient.queryPurchasesAsync(
                     QueryPurchasesParams.newBuilder()
                             .setProductType(BillingClient.ProductType.SUBS)
                             .build(),
-                    (billingResult, purchases) -> {
-                        boolean isCurrentlyPremium = false;
+                    (result, purchases) -> {
 
-                        if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK) {
+                        if (queryId != purchaseQueryGeneration) return;
+
+                        if (result.getResponseCode() != BillingClient.BillingResponseCode.OK) {
+                            Log.e(TAG, "SUBS sorgu hatası: " + result.getDebugMessage());
+                            return;
+                        }
+
+                        if (purchases != null) {
                             for (Purchase purchase : purchases) {
-                                for (String productId : purchase.getProducts()) {
-                                    if ((productId.equals(SUBSCRIPTION_PREMIUM_MONTHLY) ||
-                                            productId.equals(SUBSCRIPTION_PREMIUM_YEARLY)) &&
-                                            purchase.getPurchaseState() == Purchase.PurchaseState.PURCHASED &&
-                                            purchase.isAcknowledged()) {
-                                        isCurrentlyPremium = true;
-                                        break;
+
+                                if (purchase.getPurchaseState()
+                                        != Purchase.PurchaseState.PURCHASED) {
+                                    continue;
+                                }
+
+                                boolean validSubscription = false;
+
+                                for (String id : purchase.getProducts()) {
+
+                                    if (id.equals(SUBSCRIPTION_PREMIUM_MONTHLY)
+                                            || id.equals(SUBSCRIPTION_PREMIUM_YEARLY)) {
+
+                                        validSubscription = true;
+                                        subsPremium[0] = true;
                                     }
                                 }
+
+                                if (validSubscription) {
+                                    handlePurchase(purchase, false);
+                                }
                             }
-
-                            SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-                            prefs.edit().putBoolean("is_premium", isCurrentlyPremium).apply();
-
-                            if (currentUser != null) {
-                                currentUser.setPremium(isCurrentlyPremium);
-                                dbHelper.updateUserPremium(currentUser.getId(), isCurrentlyPremium);
-                            }
-
-                            Log.d(TAG, "🔄 Abonelikten premium durumu güncellendi: " + isCurrentlyPremium);
-                        } else {
-                            Log.e(TAG, "SUBS sorgusu hatalı: " + billingResult.getDebugMessage());
                         }
+
+                        subsDone[0] = true;
+                        finishQuery.run();
                     }
             );
 
-            // 2. Tek seferlik (INAPP) ürünleri kontrol et ve tüket
+            // TEK SEFERLİK ÜRÜNLER
             billingClient.queryPurchasesAsync(
                     QueryPurchasesParams.newBuilder()
                             .setProductType(BillingClient.ProductType.INAPP)
                             .build(),
-                    (billingResult, purchases) -> {
-                        processPurchases(purchases); // EKLE
-                        if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK) {
-                            Log.d(TAG, "INAPP ürün sorgusu sonucu: " + purchases.size());
+                    (result, purchases) -> {
 
-                            for (Purchase p : purchases) {
-                                if (p.getPurchaseState() == Purchase.PurchaseState.PURCHASED) {
-                                    for (String productId : p.getProducts()) {
-                                        Log.d(TAG, "🎯 INAPP ürün var: " + productId);
+                        if (queryId != purchaseQueryGeneration) return;
 
-                                        // Bu ürünler tüketilebilir
-                                        if (productId.equals(PRODUCT_PREMIUM_LIFETIME) ||
-                                                productId.equals("coins_50_new") ||
-                                                productId.equals("coins_120_new") ||
-                                                productId.equals("coins_300_new")) {
+                        if (result.getResponseCode() != BillingClient.BillingResponseCode.OK) {
+                            Log.e(TAG, "INAPP sorgu hatası: " + result.getDebugMessage());
+                            return;
+                        }
 
-                                            // Zaten acknowledged olanı tüket
+                        if (purchases != null) {
 
-                                        }
+                            for (Purchase purchase : purchases) {
+
+                                if (purchase.getPurchaseState()
+                                        != Purchase.PurchaseState.PURCHASED) {
+                                    continue;
+                                }
+
+                                boolean hasLifetime = false;
+                                boolean hasCoins = false;
+
+                                for (String id : purchase.getProducts()) {
+
+                                    if (id.equals(PRODUCT_PREMIUM_LIFETIME)) {
+                                        hasLifetime = true;
+                                        lifetimePremium[0] = true;
+                                    }
+
+                                    if (isCoinProduct(id)) {
+                                        hasCoins = true;
                                     }
                                 }
+
+                                // Ömür boyu Premium tüketilmez!
+                                if (hasLifetime) {
+                                    handlePurchase(purchase, false);
+                                } else if (hasCoins) {
+                                    consumePurchase(purchase);
+                                }
                             }
-                        } else {
-                            Log.e(TAG, "INAPP sorgusu hatalı: " + billingResult.getDebugMessage());
                         }
+
+                        inappDone[0] = true;
+                        finishQuery.run();
                     }
             );
         }
+
+        private boolean isCoinProduct(String productId) {
+            return productId.equals(PRODUCT_COINS_50)
+                    || productId.equals(PRODUCT_COINS_120)
+                    || productId.equals(PRODUCT_COINS_300);
+        }
+
+        private void savePremiumStatus(boolean isPremium) {
+
+            User latestUser = dbHelper.getUser();
+
+            if (latestUser == null) {
+                Log.e(TAG, "Premium güncellenemedi: Kullanıcı bulunamadı.");
+                return;
+            }
+
+            latestUser.setPremium(isPremium);
+
+            dbHelper.updateUserPremium(latestUser.getId(), isPremium);
+
+            currentUser = latestUser;
+
+            SharedPreferences prefs = context.getSharedPreferences(
+                    PREFS_NAME, Context.MODE_PRIVATE);
+
+            prefs.edit()
+                    .putBoolean("is_premium", isPremium)
+                    .apply();
+
+            if (billingCallback != null) {
+                billingCallback.onPremiumStatusUpdated(isPremium);
+            }
+        }
+
 
 
 
         /**
          * Satın alımları işle
          */
-        private void processPurchases(List<Purchase> purchases) {
-            for (Purchase purchase : purchases) {
-                if (purchase.getPurchaseState() == Purchase.PurchaseState.PURCHASED) {
-                    Log.d(TAG, "Satın alım bulundu, işleniyor: " + purchase.getProducts());
 
-                    for (String productId : purchase.getProducts()) {
-                        if (productId.equals(PRODUCT_COINS_50) ||
-                                productId.equals(PRODUCT_COINS_120) ||
-                                productId.equals(PRODUCT_COINS_300) ||
-                                productId.equals(PRODUCT_PREMIUM_LIFETIME)) {
-                            // INAPP ürün -> direkt tüket
-                            consumePurchase(purchase);
-                        } else {
-                            // SUBS ürün veya farklı -> handle et
-                            if (!purchase.isAcknowledged()) {
-                                handlePurchase(purchase);
-                            }
-                        }
-                    }
-                } else if (purchase.getPurchaseState() == Purchase.PurchaseState.PENDING) {
-                    Log.d(TAG, "Satın alım beklemede: " + purchase.getProducts());
-                } else {
-                    Log.w(TAG, "Satın alım geçerli değil: " + purchase.getProducts());
-                }
-            }
-        }
 
         /**
          * Satın alımı başlat
@@ -392,42 +463,60 @@
         /**
          * Satın alımı işle
          */
+
         private void handlePurchase(Purchase purchase) {
-            String productId = purchase.getProducts().get(0);
+            handlePurchase(purchase, true);
+        }
 
-            Log.d(TAG, "✅ handlePurchase çağrıldı: " + productId);
+        private void handlePurchase(Purchase purchase, boolean notifyUser) {
 
-            boolean isConsumable = productId.equals(PRODUCT_COINS_50) ||
-                    productId.equals(PRODUCT_COINS_120) ||
-                    productId.equals(PRODUCT_COINS_300);
-
-            // INAPP ürünler: direkt tüket
-            if (isConsumable) {
-                Log.d(TAG, "🪙 INAPP ürün tespit edildi, tüketilecek: " + productId);
-                consumePurchase(purchase);  // bu, token'ı sıfırlar
-                completePurchase(productId, purchase);  // kullanıcıya ürün ver
+            if (purchase == null ||
+                    purchase.getPurchaseState() != Purchase.PurchaseState.PURCHASED) {
                 return;
             }
 
-            // SUBS ürünler için acknowledge
-            if (!purchase.isAcknowledged()) {
-                AcknowledgePurchaseParams acknowledgePurchaseParams =
-                        AcknowledgePurchaseParams.newBuilder()
-                                .setPurchaseToken(purchase.getPurchaseToken())
-                                .build();
+            List<String> products = purchase.getProducts();
 
-                billingClient.acknowledgePurchase(acknowledgePurchaseParams, billingResult -> {
-                    if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK) {
-                        Log.d(TAG, "🔄 Abonelik onaylandı: " + productId);
-                        completePurchase(productId, purchase);
+            if (products == null || products.isEmpty()) return;
+
+            for (String productId : products) {
+
+                if (isCoinProduct(productId)) {
+
+                    completePurchase(productId, purchase, notifyUser);
+                    consumePurchase(purchase);
+
+                } else if (productId.equals(PRODUCT_PREMIUM_LIFETIME)
+                        || productId.equals(SUBSCRIPTION_PREMIUM_MONTHLY)
+                        || productId.equals(SUBSCRIPTION_PREMIUM_YEARLY)) {
+
+                    if (!purchase.isAcknowledged()) {
+
+                        AcknowledgePurchaseParams params =
+                                AcknowledgePurchaseParams.newBuilder()
+                                        .setPurchaseToken(purchase.getPurchaseToken())
+                                        .build();
+
+                        billingClient.acknowledgePurchase(params, result -> {
+
+                            if (result.getResponseCode()
+                                    == BillingClient.BillingResponseCode.OK) {
+
+                                completePurchase(productId, purchase, notifyUser);
+
+                            } else {
+                                Log.e(TAG, "Satın alma onaylanamadı: "
+                                        + result.getDebugMessage());
+                            }
+                        });
+
                     } else {
-                        Log.e(TAG, "Abonelik onaylanamadı: " + billingResult.getDebugMessage());
+                        completePurchase(productId, purchase, notifyUser);
                     }
-                });
-            } else {
-                completePurchase(productId, purchase); // zaten onaylıysa işleme devam
+                }
             }
         }
+
 
         private void processCompletePurchase(Purchase purchase) {
             List<String> products = purchase.getProducts();
@@ -447,67 +536,69 @@
         /**
          * Satın alımı tamamla ve kullanıcıya ürünleri ver
          */
+
         private void completePurchase(String productId, Purchase purchase) {
-            Log.d(TAG, "completePurchase çağrıldı. productId: " + productId);
+            completePurchase(productId, purchase, true);
+        }
+
+        private void completePurchase(
+                String productId,
+                Purchase purchase,
+                boolean notifyUser) {
 
             int coins = 0;
             boolean isPremium = false;
 
-            // isPremium VE coins değerini doğru şekilde belirle
             switch (productId) {
+
                 case PRODUCT_COINS_50:
                     coins = 50;
-                    isPremium = false;
                     break;
+
                 case PRODUCT_COINS_120:
                     coins = 120;
-                    isPremium = false;
                     break;
+
                 case PRODUCT_COINS_300:
                     coins = 300;
-                    isPremium = false;
                     break;
+
                 case PRODUCT_PREMIUM_LIFETIME:
-                    isPremium = true;
-                    coins = 0;
-                    break;
                 case SUBSCRIPTION_PREMIUM_MONTHLY:
-                    isPremium = true;
-                    coins = 0;
-                    break;
                 case SUBSCRIPTION_PREMIUM_YEARLY:
                     isPremium = true;
-                    coins = 0;
                     break;
+            }
+
+            User latestUser = dbHelper.getUser();
+
+            if (latestUser != null) {
+                currentUser = latestUser;
             }
 
             if (currentUser != null) {
-                // Coin ekleme
+
                 if (coins > 0) {
                     currentUser.addCoins(coins);
-                    dbHelper.updateUserCoins(currentUser.getId(), currentUser.getCoins());
+
+                    dbHelper.updateUserCoins(
+                            currentUser.getId(),
+                            currentUser.getCoins()
+                    );
                 }
 
-                // Premium aktif etme
                 if (isPremium) {
-                    currentUser.setPremium(true);
-                    dbHelper.updateUserPremium(currentUser.getId(), true);
-
-                    SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-                    prefs.edit().putBoolean("is_premium", true).apply();
-                }
-
-                // Coin ürünü ise tüket
-                if (productId.startsWith("coins_")) {
-                    Log.d(TAG, "🪙 Coin ürünü, tüketim başlatılıyor: " + productId);
-
+                    savePremiumStatus(true);
                 }
             }
 
-            if (billingCallback != null) {
-                billingCallback.onPurchaseSuccess(productId, coins, isPremium);
+            if (notifyUser && billingCallback != null) {
+                billingCallback.onPurchaseSuccess(
+                        productId, coins, isPremium
+                );
             }
         }
+
 
 
 

@@ -94,16 +94,14 @@ public class PremiumActivity extends AppCompatActivity implements BillingManager
     @Override
     protected void onResume() {
         super.onResume();
-        // Önce güncelle
+
         currentUser = dbHelper.getUser();
-        billingManager.queryPurchases(); // <--- EKLE
-
-        Log.d("PremiumCheck", "Premium flag from DB: " + currentUser.isPremium());
-
-        SharedPreferences prefs = getSharedPreferences("app_prefs", MODE_PRIVATE);
-        Log.d("PremiumCheck", "Premium flag from SharedPreferences: " + prefs.getBoolean("is_premium", false));
 
         updateStatusDisplay();
+
+        if (billingManager != null) {
+            billingManager.queryPurchases();
+        }
     }
 
     private void initViews() {
@@ -273,29 +271,39 @@ public class PremiumActivity extends AppCompatActivity implements BillingManager
     }
 
     @Override
-    public void onPurchaseSuccess(String productId, int coins, boolean isPremium) {
-        Log.d("PremiumCheck", "🎯 onPurchaseSuccess: " + productId + " | premium=" + isPremium + " | coins=" + coins);
+    public void onPremiumStatusUpdated(boolean isPremium) {
 
         runOnUiThread(() -> {
-            if (isPremium && !hasShownPremiumToast) {
-                hasShownPremiumToast = true;
-                Toast.makeText(this, "🎉 Premium üyeliğiniz başarıyla aktifleştirildi!", Toast.LENGTH_LONG).show();
-                updateStatusDisplay();
-
-                if (currentUser != null) {
-                    currentUser.setPremium(true);
-                    dbHelper.updateUserPremium(currentUser.getId(), true);
-                }
-
-                SharedPreferences prefs = getSharedPreferences("app_prefs", MODE_PRIVATE);
-                prefs.edit().putBoolean("is_premium", true).apply();
-            }
 
             currentUser = dbHelper.getUser();
 
-
+            updateStatusDisplay();
         });
-        updateStatusDisplay();
+    }
+
+    @Override
+    public void onPurchaseSuccess(
+            String productId,
+            int coins,
+            boolean isPremium) {
+
+        runOnUiThread(() -> {
+
+            currentUser = dbHelper.getUser();
+
+            updateStatusDisplay();
+
+            if (isPremium && !hasShownPremiumToast) {
+
+                hasShownPremiumToast = true;
+
+                Toast.makeText(
+                        this,
+                        "Premium üyeliğiniz başarıyla aktifleştirildi!",
+                        Toast.LENGTH_LONG
+                ).show();
+            }
+        });
     }
 
     @Override
